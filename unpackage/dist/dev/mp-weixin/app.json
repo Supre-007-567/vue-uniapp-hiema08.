@@ -1,0 +1,45 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/message/message",
+    "pages/my/my",
+    "pages/history/history"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "uni-app",
+    "navigationBarBackgroundColor": "#fff",
+    "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#1296DB",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "/static/icon/home.png",
+        "selectedIconPath": "/static/icon/home-active.png"
+      },
+      {
+        "pagePath": "pages/message/message",
+        "text": "消息",
+        "iconPath": "/static/icon/message.png",
+        "selectedIconPath": "/static/icon/message-active.png"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "足迹",
+        "iconPath": "/static/icon/history.png",
+        "selectedIconPath": "/static/icon/history-active.png"
+      },
+      {
+        "pagePath": "pages/my/my",
+        "text": "我的",
+        "iconPath": "/static/icon/my.png",
+        "selectedIconPath": "/static/icon/my-active.png"
+      }
+    ]
+  },
+  "usingComponents": {}
+}
