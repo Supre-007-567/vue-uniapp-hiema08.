@@ -52,7 +52,8 @@
     "mp-weixin" : {
         "appid" : "wx198ba0de8716c9e6",
         "setting" : {
-            "urlCheck" : false
+            "urlCheck" : false,
+            "minified" : false
         },
         "usingComponents" : true
     },

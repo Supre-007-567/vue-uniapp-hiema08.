@@ -1,19 +1,221 @@
+<script setup>
+import { ref } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
+import { request } from '../../utils/request';
+import customNavBarVue from '@/components/custom-nav-bar/custom-nav-bar.vue';
+import {apiLogin} from "@/api/user.js"
+import {useUserStore} from '@/store/user.js'
+import {storeToRefs} from 'pinia'
+const userStore = useUserStore()
+const { token,userInfo } = storeToRefs(userStore)
+const handleLogin = async() =>{
+    // 1. 获取 code
+    const { code } = await uni.login({ provider: 'weixin' });
+    console.log('登录code:',code);
+    if (!code) {
+      uni.showToast({ title: '登录失败', icon: 'none' });
+      return;
+    }
+    await userStore.fetchLogin({code})
+}
+</script>
+
 <template>
-  <view>
-    this is my
+  <view class="login-container pageBg">
+    <customNavBarVue title="我的" :isSearch="false"></customNavBarVue>
+    <!-- 个人信息 -->
+    <view class="avatar">
+      <image v-if="!token" src="/static/image/my/default-avatar.png" mode="aspectFill"></image>
+      <image v-if="token" :src="userInfo.avatar" mode="aspectFill"></image>
+      <view v-if="!token" @click="handleLogin" class="nickName">登录</view>
+      <view class="nickName" v-if="token">{{userInfo.nickName}}</view>
+      <!-- 修复判断逻辑 -->
+    </view>
+    <!-- 历史足迹 -->
+    <view class="my-history">
+    <!-- 个人功能列表 -->
+      <view class="title">
+        历史足迹
+      </view>
+    </view>
+    <view class="my-list">
+    <!-- 我的推荐/作品 -->
+      <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="chatboxes" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">管理帖子</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view>
+      <!-- 我感兴趣 -->
+      <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="heart" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">偏好设置</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view>
+
+      
+      <!-- 我的收藏 -->
+      <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="star" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">我的收藏</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view>
+      <!-- 联系客服 -->
+     <!-- <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="chat" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">联系我们</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view> -->
+      <!-- 小程序说明 -->
+      <!-- flag -->
+      <!-- <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="flag" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">小程序说明</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view> -->
+      <!-- 个人信息设置 -->
+      <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="auth" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">个人信息设置</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view>
+    </view>
+    <view class="my-list">
+      <!-- <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="auth" size="25" color="#79c6ec"></uni-icons>
+          <text class="txt">个人信息设置</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view> -->
+      <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="chat" size="25" color="#FB7299"></uni-icons>
+          <text class="txt">联系我们</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view>
+      <view class="my-list-item">
+        <view class="left">
+          <uni-icons type="flag" size="25" color="#FB7299"></uni-icons>
+          <text class="txt">小程序说明</text>
+        </view>
+        <view class="right">
+          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
-<script>
-  export default {
-    data() {
-      return {
-        
-      };
+<style lang="scss" scoped>
+  .login-container {
+    padding: 0 30rpx;
+    .avatar {
+      padding: 30rpx 0;
+      display: flex;
+      gap: 40rpx;
+      align-items: center;
+      image {
+        width: 100rpx;
+        height: 100rpx;
+        border-radius: 50rpx;
+      }
+      .nickName {
+        font-size: 40rpx;
+      }
+    }
+    .my-history {
+      width: 100%;
+      height: 200rpx;
+      padding: 20rpx 0;
+      box-sizing: border-box;
+      // background-color: pink;
+      border-bottom: 1px solid #eee;
+      border-top: 1px solid #eee;
+      .title {
+        font-size: 25rpx;
+      }
+    }
+    .my-list {
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30rpx rgba(0, 0, 0, 0.05);
+      border-radius: 10rpx;
+      border:1px solid #eee;
+      margin-top: 25rpx;
+      animation: fadeInContainer 0.6s ease both;
+      .my-list-item {
+        padding: 20rpx 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        .left {
+          display: flex;
+          align-items: center;
+          gap: 20rpx;
+          .txt {
+            font-size: 28rpx;
+            color: #666;
+          }
+        }
+        .right {
+          color: #aaa;
+        }
+      }
     }
   }
-</script>
+  
+  
+  /* 整体容器淡入 */
+  @keyframes fadeInContainer {
+    from {
+      opacity: 0;
+      transform: translateY(100rpx);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
-<style lang="scss">
-
+  /* 每个 item 的上浮入场 */
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(40rpx) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 </style>

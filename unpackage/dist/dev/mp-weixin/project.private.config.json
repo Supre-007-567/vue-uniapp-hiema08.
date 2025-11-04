@@ -1,15 +1,14 @@
 {
-  "condition": {
-    "miniprogram": {
-      "list": [
-        {
-          "name": "pages/message/message",
-          "pathName": "pages/index/index",
-          "query": "",
-          "scene": null,
-          "launchMode": "default"
-        }
-      ]
-    }
+  "libVersion": "3.11.1",
+  "projectname": "vue-item",
+  "setting": {
+    "urlCheck": false,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false,
+    "skylineRenderEnable": false,
+    "preloadBackgroundData": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "compileHotReLoad": true
   }
 }
