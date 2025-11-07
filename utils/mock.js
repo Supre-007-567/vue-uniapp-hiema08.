@@ -1,4 +1,3 @@
-console.log('Mock 脚本已加载')
 
 // 1. 定义所有接口的Mock配置表（保持不变）
 const mockConfig = {

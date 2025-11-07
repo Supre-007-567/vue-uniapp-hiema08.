@@ -15,7 +15,6 @@ export const useUserStore = defineStore('user', () => {
     const res = await apiLogin(data)
     userInfo.value = res
     token.value = res.token
-    console.log('登录成功\n', res)
   }
   return {
     token,

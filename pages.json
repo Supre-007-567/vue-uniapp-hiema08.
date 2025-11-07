@@ -28,6 +28,22 @@
       {
         "navigationBarTitleText" : "论坛"
       }
+    },
+    {
+      "path": "pages/publish/publish",
+      "style": {
+        "navigationBarTitleText": "发布文章"
+      },
+      "usingComponents": {
+        "uni-file-picker": "/uni_modules/uni-file-picker/components/uni-file-picker/uni-file-picker",
+        "uni-data-select": "/uni_modules/uni-data-select/components/uni-data-select/uni-data-select"
+      }
+    },
+    {
+      "path": "pages/articleDetail/articleDetail",
+      "style": {
+        "navigationBarTitleText": "文章详情"
+      }
     }
 	],
 	"globalStyle": {

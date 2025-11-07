@@ -20,7 +20,7 @@ export const getTabBrHeight = () => {
   if (SYSTEM_INFO.platform === 'ios' || SYSTEM_INFO.platform === 'android') {
     return 70
   }
-  console.log('platform',SYSTEM_INFO.platform);
+  // console.log('platform',SYSTEM_INFO.platform);
   return 30;
 }
 export const getNavBarHeight = () => getStatusBarHeight() + getTitleBarHeight()
