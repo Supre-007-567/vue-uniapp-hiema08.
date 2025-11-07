@@ -1,1 +1,0 @@
-{"version":3,"file":"rec-item.js","sources":["D:/Computer/HBuilderX/plugins/uniapp-cli-vite/uniComponent:/RTovdnVlLWl0ZW0vY29tcG9uZW50cy9yZWMtaXRlbS9yZWMtaXRlbS52dWU"],"sourcesContent":["import Component from 'E:/vue-item/components/rec-item/rec-item.vue'\nwx.createComponent(Component)"],"names":["Component"],"mappings":";;;;;;;;;;;;;;;;;;;;;;;;;;;;;AACA,GAAG,gBAAgBA,SAAS;"}
