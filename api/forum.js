@@ -1,6 +1,6 @@
 import { request } from "@/utils/request.js"
 
-//获取文章
+//获取文章分类
 /*
 1.不传参：获取所有文章列表 
 2.加参数

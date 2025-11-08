@@ -9,7 +9,7 @@
     <!-- 标题、分类输入 -->
     <view class="form-box">
       <input v-model="title" class="title-input" placeholder="请输入主标题" />
-      <input v-model="subtitle" class="subtitle-input" placeholder="请输入副标题（选填）" />
+      <!-- <input v-model="subtitle" class="subtitle-input" placeholder="请输入副标题（选填）" /> -->
       <uni-data-select placeholder="请选择一级分类" v-model="sortId1" :localdata="sortList1" @change="changeSort1"></uni-data-select>
       <uni-data-select placeholder="请选择二级分类" v-model="sortId2" :localdata="sortList2" @change="changeSort2"></uni-data-select>
       <uni-data-select placeholder="请选择三级分类" v-model="sortId3" :localdata="sortList3" @change="changeSort3"></uni-data-select>
@@ -61,7 +61,7 @@ const coverImage = ref('');
 //一级标题
 const title = ref('');
 //二级标题
-const subtitle = ref('');
+// const subtitle = ref('');
 //富文本编辑器内容
 const editorCtx = ref(null);
 // 富文本编辑器内容
@@ -251,7 +251,7 @@ const handleSelectError = (err) => {
 // 上传文章
 const getHtml = async () => {
   if (!title.value.trim()) return uni.showToast({ title: '请输入标题', icon: 'none' });
-  if (!coverImage.value) return uni.showToast({ title: '请上传封面', icon: 'none' });
+  // if (!coverImage.value) return uni.showToast({ title: '请上传封面', icon: 'none' });
   if (!sortId1.value) return uni.showToast({ title: '请选择分类', icon: 'none' });
   editorCtx.value.getContents({
     success: async (result) => {
@@ -264,7 +264,7 @@ const getHtml = async () => {
     authorId,
     authorName,
     title1: title.value,
-    title2: subtitle.value,
+    // title2: subtitle.value,
     coverImage: coverImage.value,
     content: contentHtml.value,
     sortId1: sortId1.value,
