@@ -1,4 +1,7 @@
 <script setup>
+/*
+  articleDeatil 文章详情页 - 从 pinia 中获取 currentArticle 展示文章内容
+*/
 import { storeToRefs } from "pinia";
 import mpHtml from '@/components/mp-html/mp-html.vue'
 import { ref } from "vue";
