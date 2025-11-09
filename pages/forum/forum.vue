@@ -22,6 +22,10 @@ onShow(() => {
 //获取文章列表
 // const articleList = ref([]);
 const getArticle = async (data = {}) => {
+  uni.showLoading({
+    title: '加载中',
+    mask:true
+  })
   const typeMap = {
     1: "速成",
     2: "精讲",
@@ -31,7 +35,7 @@ const getArticle = async (data = {}) => {
     6: "技巧",
   };
   const res = await apiSortIdSearch(data);
-  //处理三级分类
+  //处理三级分类 + 富文本编辑器的图片
   articleList.value = res.map((item) => {
     item.sortName3 = typeMap[item.sortId3] || ""; // 可设置默认值
     // 新增字段：用于显示的预览内容（去掉图片）
@@ -42,6 +46,9 @@ const getArticle = async (data = {}) => {
       previewContent, // 新增字段，不影响原 content
     };
   });
+  setTimeout(() => {
+    uni.hideLoading()
+  }, 100);
 };
 //分类高亮
 const activeSort1 = ref(0);
@@ -78,10 +85,6 @@ const getSort = async (data = {}) => {
 
 //切换一级分类 -- 获取二级分类 -- 显示文章
 const handleChangeSort1 = async (sortId1, index) => {
-  uni.showLoading({
-    title: "加载中",
-    mask: true
-  });
   activeSort1.value = index;
   // 二三级分类/样式置空
   activeSort2.value = 0;
@@ -89,18 +92,10 @@ const handleChangeSort1 = async (sortId1, index) => {
   activeSort3.value = 0;
   currentSortId3.value = 0;
   // 是否为重复请求
-  if (currentSortId1.value === sortId1) {
-    setTimeout(() => {
-      uni.hideLoading();
-    }, 100);
-    return;
-  }
+  if (currentSortId1.value === sortId1) return;
   currentSortId1.value = sortId1;
   // 如果 id 为 0 那就请求所有文章
   if (!sortId1) {
-    setTimeout(() => {
-      uni.hideLoading();
-    }, 100);
     getArticle();
     return;
   }
@@ -109,58 +104,31 @@ const handleChangeSort1 = async (sortId1, index) => {
   secondCategory.value = [{ sortId2: 0, name: "全部" }, ...res];
 
   await getArticle({ sortId1 });
-  setTimeout(() => {
-    uni.hideLoading();
-  }, 100);
 };
 //切换二级分类 -- 显示文章
 const handleChangeSort2 = async (sortId2, index) => {
-  uni.showLoading({
-    title: '加载中',
-    mask: true
-  })
   activeSort2.value = index;
   // 三级分类/样式置空
   activeSort3.value = 0;
   currentSortId3.value = 0;
-  if (currentSortId2.value === sortId2) {
-    setTimeout(() => {
-      uni.hideLoading()
-    }, 100);
-    return
-  };
+  if (currentSortId2.value === sortId2) return
   currentSortId2.value = sortId2;
 
   await getArticle({
     sortId1: currentSortId1.value,
     sortId2: currentSortId2.value,
   });
-  setTimeout(() => {
-    uni.hideLoading()
-  }, 100);
 };
 //点击三级分类 -- 显示文章
 const handleChangeSort3 = async (sortId3, index) => {
-  uni.showLoading({
-    title: '加载中',
-    mask: true
-  })
   activeSort3.value = index;
 
-  if (currentSortId3.value === sortId3) {
-    setTimeout(() => {
-      uni.hideLoading()
-    }, 100);
-    return
-  };
+  if (currentSortId3.value === sortId3) return
   currentSortId3.value = sortId3;
   let params = { sortId3: sortId3 };
   if (currentSortId1.value) params.sortId1 = currentSortId1.value;
   if (currentSortId2.value) params.sortId2 = currentSortId2.value;
   await getArticle(params);
-  setTimeout(() => {
-    uni.hideLoading()
-  }, 100);
 };
 
 //发布文章-跳转至富文本编辑器页面
