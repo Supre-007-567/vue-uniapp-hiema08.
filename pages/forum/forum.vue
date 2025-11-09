@@ -5,9 +5,13 @@
 import { getTabBrHeight } from "@/utils/system.js";
 import { ref } from "vue";
 import { apiGetSort, apiSortIdSearch } from "@/api/forum.js";
-import { onShow } from "@dcloudio/uni-app";
+import { onShow, onHide } from "@dcloudio/uni-app";
 import mpHtml from "@/components/mp-html/mp-html.vue";
 import articleItem from "@/components/article-item/article-item.vue";
+import { storeToRefs } from "pinia";
+import { useForumStore } from '@/store/forum.js'
+const forumStore = useForumStore();
+const { articleList } = storeToRefs(forumStore)
 //初始化渲染页面
 onShow(() => {
   //获取分类
@@ -16,7 +20,7 @@ onShow(() => {
   getArticle();
 });
 //获取文章列表
-const articleList = ref([]);
+// const articleList = ref([]);
 const getArticle = async (data = {}) => {
   const typeMap = {
     1: "速成",
@@ -76,7 +80,7 @@ const getSort = async (data = {}) => {
 const handleChangeSort1 = async (sortId1, index) => {
   uni.showLoading({
     title: "加载中",
-    mask:true
+    mask: true
   });
   activeSort1.value = index;
   // 二三级分类/样式置空
@@ -113,7 +117,7 @@ const handleChangeSort1 = async (sortId1, index) => {
 const handleChangeSort2 = async (sortId2, index) => {
   uni.showLoading({
     title: '加载中',
-    mask:true
+    mask: true
   })
   activeSort2.value = index;
   // 三级分类/样式置空
@@ -139,7 +143,7 @@ const handleChangeSort2 = async (sortId2, index) => {
 const handleChangeSort3 = async (sortId3, index) => {
   uni.showLoading({
     title: '加载中',
-    mask:true
+    mask: true
   })
   activeSort3.value = index;
 
@@ -165,6 +169,16 @@ const handlePublish = () => {
     url: "/pages/publish/publish",
   });
 };
+
+onHide(() => {
+  console.log('formHide');
+  activeSort1.value = 0
+  activeSort2.value = 0
+  activeSort3.value = 0
+  currentSortId1.value = 0
+  currentSortId2.value = 0
+  currentSortId3.value = 0
+})
 </script>
 
 <template>
@@ -179,7 +193,7 @@ const handlePublish = () => {
             @click="handleChangeSort1(item.sortId1, index)" class="forum-btn-sort">
             <view class="tag-view" :class="{ active: activeSort1 === index }">{{
               item.name
-            }}</view>
+              }}</view>
           </view>
         </scroll-view>
       </template>

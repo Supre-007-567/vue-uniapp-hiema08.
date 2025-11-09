@@ -3,174 +3,259 @@
   aticle-item 组件  接收父级(forum)传来的 item 
 */
 import { useForumStore } from "@/store/forum.js";
+import { apiAction } from '@/api/forum.js'
 import { storeToRefs } from "pinia";
+import { useUserStore } from '@/store/user.js'
+const userStore = useUserStore();
+const { userInfo } = storeToRefs(userStore)
 const forumStore = useForumStore();
-const { currentArticle } = storeToRefs(forumStore);
+const { currentArticle, articleList } = storeToRefs(forumStore);
 defineProps({
-  item:Object
-})
+  item: Object,
+});
 // 查看某一篇文章  存入pinia
 const changeArticle = (item) => {
-  console.log('item组件', item);
-  currentArticle.value = item
-    uni.navigateTo({
+  currentArticle.value = item;
+  uni.navigateTo({
     url: "/pages/articleDetail/articleDetail",
   });
-}
+};
+// 用户行为
+const handleAction = async (params) => {
+  //待做 --- 登录判断
+  params.userId = userInfo.value.id
+  if (params.actionType === 1) {
+    const result = articleList.value.find((item) => {
+      return item.id === params.postId
+    })
+    // console.log('点赞', result);
+    // 已经点赞过了 - 取消点赞
+    if (result.actionType1 !== 0) {
+      
+      console.log('取消点赞');
+      params.actionType = 4
+      result.actionType1 = 0
+      result.upvote--
+      await apiAction(params)
+      return
+
+    }
+    result.actionType1 = 1
+    result.upvote++
+  }
+  await apiAction(params)
+};
 </script>
 
 <template>
-  <view
-          class="item"
-          @click="changeArticle(item)"
-        >
-        <!-- 文字叙述 -->
-          <view class="title-box" :style="item.coverImage ? 'grid-template-columns: 1fr 150rpx;' : 'grid-template-columns: 1fr;'">
-            <view class="left">
-              <!-- 标题 -->
-              <h1 class="forum-title1">{{ item.title1 }}</h1>
-              <!-- 富文本概述 -->
-              <view class="forum-title2">
-                <mp-html :content="item.previewContent" />
-              </view>
-            </view>
-            <view class="right" v-if="item.coverImage">
-              <!-- 封面图片 -->
-              <image :src="item.coverImage" mode="aspectFill" />
-            </view>
-          </view>
-          <view class="info">
-            <text>{{ item.authorName }}</text>
-            <uni-dateformat
-              :date="item.createTime"
-              format="yyyy-MM-dd"
-            ></uni-dateformat>
-          </view>
-          <view class="actionBox">
-            <view
-              class="sort"
-              v-if="item.sortId1"
-              >{{ item.sortName1 }}</view
-            >
-            <view class="sort" v-if="item.sortId2">{{ item.sortName2 }}</view>
-            <view class="sort" v-if="item.sortId3">{{ item.sortName3 }}</view>
-          </view>
+  <view class="item">
+    <!-- 作者信息 -->
+    <view class="info">
+      <view class="author">
+        <image :src="item.authorImage" mode="scaleToFill" />
+        <text>{{ item.authorName }}</text>
+      </view>
+      <uni-dateformat :date="item.createTime" format="yyyy-MM-dd"></uni-dateformat>
+    </view>
+    <!-- 文字叙述 + 文章封面 -->
+    <view class="title-box" @click="changeArticle(item)" :style="item.coverImage
+      ? 'grid-template-columns: 1fr 150rpx;'
+      : 'grid-template-columns: 1fr;'
+      ">
+      <view class="left">
+        <!-- 标题 -->
+        <h1 class="forum-title1">{{ item.title1 }}</h1>
+        <!-- 富文本概述 -->
+        <view class="forum-title2">
+          <mp-html :content="item.previewContent" />
         </view>
+      </view>
+      <view class="right" v-if="item.coverImage">
+        <!-- 封面图片 -->
+        <image :src="item.coverImage" mode="aspectFill" />
+      </view>
+    </view>
+    <!-- 分类盒子 -->
+    <view class="sortBox">
+      <view class="sort" v-if="item.sortId1"><span style="
+            font-weight: 700;
+            color: #fc84a6;
+            font-size: 20rpx;
+            margin-right: 3px;
+          ">#</span>{{ item.sortName1 }}
+      </view>
+    </view>
+    <!-- 操作盒子 -->
+    <view class="actionBox">
+      <!-- 点赞 -->
+      <!-- hand-up-filled -->
+      <view class="action-item" @click="handleAction({ actionType: 1, postId: item.id })"><uni-icons
+          :type="item.actionType1 ? 'hand-up-filled' : 'hand-up'" size="20"
+          :color="item.actionType1 ? '#FC84A6' : ''"></uni-icons><text v-if="item.upvote">{{ item.upvote
+          }}</text></view>
+      <!-- 踩 -->
+      <view @click="handleAction({ actionType: 4, id: item.id })"><uni-icons type="hand-down" size="20"></uni-icons>
+      </view>
+      <!-- 收藏 -->
+      <view class="action-item" @click="handleAction({ actionType: 2, id: item.id })"><uni-icons type="star"
+          size="20"></uni-icons></view>
+      <!-- 转发 -->
+      <view class="action-item" @click="handleAction({ actionType: 10086, id: item.id })"><uni-icons type="redo"
+          size="20"></uni-icons></view>
+    </view>
+  </view>
 </template>
-
-
 
 <style lang="scss" scoped>
 .item {
-      background: #fff;
-      border-radius: 20rpx;
-      box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
-      padding: 28rpx 32rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  padding: 28rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  }
+
+  .title-box {
+    display: grid;
+    column-gap: 20rpx;
+    align-items: center;
+    margin: 15rpx 0 10rpx 0;
+
+    .left {
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      transition: all 0.25s ease;
+      gap: 10rpx;
 
-      &:active {
-        transform: scale(0.98);
-        box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+      .forum-title1 {
+        font-size: 32rpx;
+        color: #1a1a1a;
+        font-weight: 600;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        text-overflow: ellipsis;
+        word-break: break-all;
+        overflow: hidden;
+        width: 100%;
       }
 
-      .title-box {
-        display: grid;
-        // grid-template-columns: 1fr 100rpx;
-        column-gap: 20rpx;
-        align-items: center;
-        .left {
-          min-width: 0; /* 💥 关键！防止被内容撑开 */
-          display: flex;
-          flex-direction: column;
-          gap: 10rpx;
-          .forum-title1 {
-            font-size: 32rpx;
-            color: #1a1a1a;
-            font-weight: 600;
-            line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            text-overflow: ellipsis;
-            word-break: break-all;
-            overflow: hidden;
-            width: 100%;
-          }
+      .forum-title2 {
+        color: #666;
+        font-size: 26rpx;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-all;
+        height: 75rpx;
+        width: 100%;
 
-          .forum-title2 {
-            color: #666;
-            font-size: 26rpx;
-            line-height: 1.5;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            word-break: break-all;
-            height: 75rpx;
-            width: 100%;
-            /* 保证 mp-html 内容不会撑开 */
-            mp-html,
-            p,
-            span,
-            strong {
-              max-width: 100% !important;
-              word-wrap: break-word;
-              word-break: break-all;
-              overflow: hidden;
-              display: inline !important;
-            }
-          }
-        }
-        .right {
-          text-align: right;
-          image {
-            width: 150rpx;
-            height: 150rpx;
-            border-radius: 8rpx;
-          }
-        }
-      }
-
-      /* 可选优化：让 mp-html 内容继承样式，不放大 */
-      .title2 rich-text,
-      .title2 p,
-      .title2 span {
-        font-size: inherit !important;
-        color: inherit !important;
-        line-height: inherit !important;
-        display: inline !important;
-      }
-
-      .info {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 16rpx;
-        font-size: 24rpx;
-        color: #999;
-
-        text:first-child {
-          color: #9499a0;
-          font-weight: 500;
-        }
-      }
-
-      .actionBox {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8rpx;
-        margin-top: 10rpx;
-        .sort {
-          font-size: 20rpx;
-          color: rgb(66, 185, 131);
-          background: rgba(66, 185, 131, 0.08);
-          border: 1rpx solid rgba(66, 185, 131, 0.15);
-          border-radius: 20rpx;
-          padding: 6rpx 12rpx;
+        /* 保证 mp-html 内容不会撑开 */
+        mp-html,
+        p,
+        span,
+        strong {
+          max-width: 100% !important;
+          word-wrap: break-word;
+          word-break: break-all;
+          overflow: hidden;
+          display: inline !important;
         }
       }
     }
+
+    .right {
+      text-align: right;
+
+      image {
+        width: 150rpx;
+        height: 150rpx;
+        border-radius: 8rpx;
+      }
+    }
+  }
+
+  /* 可选优化：让 mp-html 内容继承样式，不放大 */
+  .title2 rich-text,
+  .title2 p,
+  .title2 span {
+    font-size: inherit !important;
+    color: inherit !important;
+    line-height: inherit !important;
+    display: inline !important;
+  }
+
+  .info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 24rpx;
+    color: #999;
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 15rpx;
+
+      text:first-child {
+        color: #9499a0;
+        font-weight: 500;
+      }
+
+      image {
+        width: 50rpx;
+        height: 50rpx;
+        border-radius: 50rpx;
+      }
+    }
+  }
+
+  .sortBox {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8rpx;
+
+    .sort {
+      display: flex;
+      align-items: center;
+      color: #666;
+      font-size: 18rpx;
+      background: #efefef;
+      // border: 1rpx solid rgba(66, 185, 131, 0.15);
+      border-radius: 20rpx;
+      padding: 4rpx 14rpx;
+    }
+  }
+
+  .actionBox {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    // margin-top: 20rpx;
+    padding-top: 10rpx;
+    align-items: center;
+
+    .action-item {
+      display: flex;
+      align-items: center;
+      gap: 5rpx;
+
+      text {
+        font-size: 20rpx;
+      }
+    }
+  }
+}
 </style>

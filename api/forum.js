@@ -1,4 +1,8 @@
+/*
+  论坛 + 文章 api
+*/
 import { request } from "@/utils/request.js"
+
 
 //获取文章分类
 /*
@@ -32,6 +36,15 @@ export const apiSortIdSearch = (data={}) =>{
   return request({
     url:'/forum/article',
     method:'get',
+    data
+  })
+}
+
+//用户行为（1点赞、2收藏、3踩、4取消点赞、5取消收藏、6取消踩）
+export const apiAction = (data = {}) => {
+  return request({
+    url: '/forum/article/action',
+    method: 'post',
     data
   })
 }
