@@ -346,10 +346,11 @@ const getHtml = async () => {
   /* 悬浮按钮组 */
   .float-toolbar {
     position: fixed;
-    right: 40rpx;
-    bottom: 80rpx;
+    left: 50%;
+    bottom: 30rpx;
+    transform: translateX(-50%);
     display: flex;
-    flex-direction: column;
+    // flex-direction: column;
     gap: 20rpx;
 
     .float-btn {
@@ -380,8 +381,9 @@ const getHtml = async () => {
   /* 小型富文本工具栏 */
   .mini-toolbar {
     position: fixed;
-    right: 150rpx;
-    bottom: 310rpx;
+    left: 50%;
+    bottom: 150rpx;
+    transform: translateX(-50%);
     background: #fff;
     border-radius: 16rpx;
     box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
