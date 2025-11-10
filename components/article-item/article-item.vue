@@ -30,11 +30,11 @@ const handleAction = async (params) => {
     const result = articleList.value.find((item) => {
       return item.id === params.postId;
     });
+
     // console.log('点赞', result);
     // 已经点赞过了 - 取消点赞
     if (result.actionType1 !== 0) {
       console.log("取消点赞");
-
       params.actionType = 4;
       //更新 pinia
       result.actionType1 = 0;
@@ -43,9 +43,16 @@ const handleAction = async (params) => {
       return;
     }
     //更新pinia
+    params.actionType = 1
     result.actionType1 = 1;
     result.upvote++;
     await apiAction(params);
+    //取消踩
+    if (result.actionType3 !== 0) {
+      params.actionType = 6
+      result.actionType3 = 0
+      await apiAction(params);
+    }
   }
   /*收藏*/
   if (params.actionType === 2) {
@@ -66,6 +73,34 @@ const handleAction = async (params) => {
     const res = await apiAction(params);
     console.log("收藏", res);
   }
+  /*踩*/
+  if (params.actionType === 3) {
+    // console.log('ok');
+    const result = articleList.value.find((item) => {
+      return item.id === params.postId
+    })
+    //踩过了
+    if (result.actionType3 !== 0) {
+      params.actionType = 6
+      result.actionType3 = 0
+      console.log('取消踩');
+      await apiAction(params);
+      return
+    }
+    //更新pinia
+    result.actionType3 = 1
+    params.actionType = 3
+    await apiAction(params);
+    if (result.actionType1 !== 0) {
+      console.log("取消点赞");
+      params.actionType = 4;
+      //更新 pinia
+      result.actionType1 = 0;
+      result.upvote--;
+      await apiAction(params);
+      return;
+    }
+  }
 };
 </script>
 
@@ -81,8 +116,8 @@ const handleAction = async (params) => {
     </view>
     <!-- 文字叙述 + 文章封面 -->
     <view class="title-box" @click="changeArticle(item)" :style="item.coverImage
-        ? 'grid-template-columns: 1fr 150rpx;'
-        : 'grid-template-columns: 1fr;'
+      ? 'grid-template-columns: 1fr 150rpx;'
+      : 'grid-template-columns: 1fr;'
       ">
       <view class="left">
         <!-- 标题 -->
@@ -114,17 +149,20 @@ const handleAction = async (params) => {
       <view class="action-item action-like" @click="handleAction({ actionType: 1, postId: item.id })"><uni-icons
           :type="item.actionType1 ? 'hand-up-filled' : 'hand-up'" size="20"
           :color="item.actionType1 ? '#FC84A6' : '#000'"></uni-icons>
-          <!-- 始终显示text（0也显示，避免DOM结构变化），仅隐藏0值 -->
-      <text :style="{ color: item.actionType1 ? '#FC84A6' : '#000', visibility: item.upvote > 0 ? 'visible' : 'hidden' }">
-        {{ item.upvote || 0 }}
-      </text>
-        </view>
+        <!-- 始终显示text（0也显示，避免DOM结构变化），仅隐藏0值 -->
+        <text
+          :style="{ color: item.actionType1 ? '#FC84A6' : '#000', visibility: item.upvote > 0 ? 'visible' : 'hidden' }">
+          {{ item.upvote || 0 }}
+        </text>
+      </view>
       <!-- 踩 -->
-      <view @click="handleAction({ actionType: 3, postId: item.id })"><uni-icons type="hand-down" size="20"></uni-icons>
+      <view @click="handleAction({ actionType: 3, postId: item.id })">
+        <uni-icons :type="item.actionType3 ? 'hand-down-filled' : 'hand-down'" size="20"></uni-icons>
       </view>
       <!-- 收藏 -->
-      <view class="action-item" @click="handleAction({ actionType: 2, postId: item.id })"><uni-icons
-          size="20" :color="item.actionType2 ? '#FECD10' : '#000'" :type="item.actionType2 ? 'star-filled' : 'star'"></uni-icons></view>
+      <view class="action-item" @click="handleAction({ actionType: 2, postId: item.id })"><uni-icons size="20"
+          :color="item.actionType2 ? '#FECD10' : '#000'" :type="item.actionType2 ? 'star-filled' : 'star'"></uni-icons>
+      </view>
       <!-- 转发 -->
       <view class="action-item" @click="handleAction({ actionType: 10086, id: item.id })"><uni-icons type="redo"
           size="20"></uni-icons></view>
@@ -259,7 +297,6 @@ const handleAction = async (params) => {
       color: #666;
       font-size: 18rpx;
       background: #efefef;
-      // border: 1rpx solid rgba(66, 185, 131, 0.15);
       border-radius: 20rpx;
       padding: 4rpx 14rpx;
     }
@@ -277,12 +314,15 @@ const handleAction = async (params) => {
       display: flex;
       align-items: center;
       gap: 5rpx;
-      // padding: 0 10rpx;
+
       /* 点赞按钮专属样式：固定宽度 */
       .action-like {
-        width: 80rpx; /* 根据实际需求调整（图标20rpx + 最大数字3位约40rpx + gap5rpx，预留15rpx） */
-        justify-content: center; /* 居中显示（可选，也可以用 flex-start） */
+        width: 80rpx;
+        /* 根据实际需求调整（图标20rpx + 最大数字3位约40rpx + gap5rpx，预留15rpx） */
+        justify-content: center;
+        /* 居中显示（可选，也可以用 flex-start） */
       }
+
       text {
         font-size: 20rpx;
         color: #999;
