@@ -3,11 +3,11 @@
   aticle-item 组件  接收父级(forum)传来的 item 
 */
 import { useForumStore } from "@/store/forum.js";
-import { apiAction } from '@/api/forum.js'
+import { apiAction } from "@/api/forum.js";
 import { storeToRefs } from "pinia";
-import { useUserStore } from '@/store/user.js'
+import { useUserStore } from "@/store/user.js";
 const userStore = useUserStore();
-const { userInfo } = storeToRefs(userStore)
+const { userInfo } = storeToRefs(userStore);
 const forumStore = useForumStore();
 const { currentArticle, articleList } = storeToRefs(forumStore);
 defineProps({
@@ -23,27 +23,49 @@ const changeArticle = (item) => {
 // 用户行为
 const handleAction = async (params) => {
   //待做 --- 登录判断
-  params.userId = userInfo.value.id
+  params.userId = userInfo.value.id;
+  /*点赞*/
+  //在 pinia 仓库中查找用户所点击的文章信息
   if (params.actionType === 1) {
     const result = articleList.value.find((item) => {
-      return item.id === params.postId
-    })
+      return item.id === params.postId;
+    });
     // console.log('点赞', result);
     // 已经点赞过了 - 取消点赞
     if (result.actionType1 !== 0) {
-      
-      console.log('取消点赞');
-      params.actionType = 4
-      result.actionType1 = 0
-      result.upvote--
-      await apiAction(params)
-      return
+      console.log("取消点赞");
 
+      params.actionType = 4;
+      //更新 pinia
+      result.actionType1 = 0;
+      result.upvote--;
+      await apiAction(params);
+      return;
     }
-    result.actionType1 = 1
-    result.upvote++
+    //更新pinia
+    result.actionType1 = 1;
+    result.upvote++;
+    await apiAction(params);
   }
-  await apiAction(params)
+  /*收藏*/
+  if (params.actionType === 2) {
+    const result = articleList.value.find((item) => {
+      return item.id === params.postId;
+    });
+    if (result.actionType2 !== 0) {
+      console.log("取消收藏");
+      params.actionType = 5;
+      //更新pinia状态
+      result.actionType2 = 0;
+      await apiAction(params);
+      return;
+    }
+    result.actionType2 = 1;
+    result.enshrine++;
+    console.log("params", params);
+    const res = await apiAction(params);
+    console.log("收藏", res);
+  }
 };
 </script>
 
@@ -59,8 +81,8 @@ const handleAction = async (params) => {
     </view>
     <!-- 文字叙述 + 文章封面 -->
     <view class="title-box" @click="changeArticle(item)" :style="item.coverImage
-      ? 'grid-template-columns: 1fr 150rpx;'
-      : 'grid-template-columns: 1fr;'
+        ? 'grid-template-columns: 1fr 150rpx;'
+        : 'grid-template-columns: 1fr;'
       ">
       <view class="left">
         <!-- 标题 -->
@@ -89,16 +111,20 @@ const handleAction = async (params) => {
     <view class="actionBox">
       <!-- 点赞 -->
       <!-- hand-up-filled -->
-      <view class="action-item" @click="handleAction({ actionType: 1, postId: item.id })"><uni-icons
+      <view class="action-item action-like" @click="handleAction({ actionType: 1, postId: item.id })"><uni-icons
           :type="item.actionType1 ? 'hand-up-filled' : 'hand-up'" size="20"
-          :color="item.actionType1 ? '#FC84A6' : ''"></uni-icons><text v-if="item.upvote">{{ item.upvote
-          }}</text></view>
+          :color="item.actionType1 ? '#FC84A6' : '#000'"></uni-icons>
+          <!-- 始终显示text（0也显示，避免DOM结构变化），仅隐藏0值 -->
+      <text :style="{ color: item.actionType1 ? '#FC84A6' : '#000', visibility: item.upvote > 0 ? 'visible' : 'hidden' }">
+        {{ item.upvote || 0 }}
+      </text>
+        </view>
       <!-- 踩 -->
-      <view @click="handleAction({ actionType: 4, id: item.id })"><uni-icons type="hand-down" size="20"></uni-icons>
+      <view @click="handleAction({ actionType: 3, postId: item.id })"><uni-icons type="hand-down" size="20"></uni-icons>
       </view>
       <!-- 收藏 -->
-      <view class="action-item" @click="handleAction({ actionType: 2, id: item.id })"><uni-icons type="star"
-          size="20"></uni-icons></view>
+      <view class="action-item" @click="handleAction({ actionType: 2, postId: item.id })"><uni-icons
+          size="20" :color="item.actionType2 ? '#FECD10' : '#000'" :type="item.actionType2 ? 'star-filled' : 'star'"></uni-icons></view>
       <!-- 转发 -->
       <view class="action-item" @click="handleAction({ actionType: 10086, id: item.id })"><uni-icons type="redo"
           size="20"></uni-icons></view>
@@ -251,9 +277,15 @@ const handleAction = async (params) => {
       display: flex;
       align-items: center;
       gap: 5rpx;
-
+      // padding: 0 10rpx;
+      /* 点赞按钮专属样式：固定宽度 */
+      .action-like {
+        width: 80rpx; /* 根据实际需求调整（图标20rpx + 最大数字3位约40rpx + gap5rpx，预留15rpx） */
+        justify-content: center; /* 居中显示（可选，也可以用 flex-start） */
+      }
       text {
         font-size: 20rpx;
+        color: #999;
       }
     }
   }

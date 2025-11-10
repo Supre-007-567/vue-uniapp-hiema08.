@@ -79,7 +79,7 @@ const thirdCategory = ref([
 //获取一级分类
 const getSort = async (data = {}) => {
   const res = await apiGetSort();
-  console.log("一级分类", res);
+  // console.log("一级分类", res);
   firstCategory.value = [{ sortId1: 0, name: "全部" }, ...res];
 };
 
@@ -139,7 +139,7 @@ const handlePublish = () => {
 };
 
 onHide(() => {
-  console.log('formHide');
+  // console.log('formHide');
   activeSort1.value = 0
   activeSort2.value = 0
   activeSort3.value = 0
