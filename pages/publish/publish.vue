@@ -48,11 +48,34 @@
 
 <script setup>
 import { apiGetSort, apiPublishArticle } from '@/api/forum.js';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad,onShow } from '@dcloudio/uni-app';
 import { ref } from 'vue';
+import { storeToRefs } from "pinia";
+import { useUserStore } from "@/store/user.js";
+const userStore = useUserStore()
+const { userInfo } = storeToRefs(userStore)
+onLoad(() => {
+  console.log('okokokoko');
+
+  if (!userInfo.value.id) {
+    uni.showModal({
+      title: '温馨提示',
+      content: '请登录后做此操作',
+      showCancel: false,
+      success: () => {
+        uni.switchTab({ url: '/pages/my/my' })
+      }
+    })
+
+    return
+  }
+  console.log('useInfo',userInfo.value.id);
+
+})
+console.log('useInfo',userInfo.value.id);
 //temp数据
-const authorName = '彭于晏007';
-const authorId = 1;
+const authorName = userInfo.nickName;
+const authorId = userInfo.id;
 onLoad(async () => {
   await getSort();
 });
@@ -94,6 +117,8 @@ const getSort = async (data = {}) => {
     text: item.name
   }));
   console.log('sortList1', sortList1.value);
+  console.log('okokokoko');
+
 };
 
 //点击一级分类

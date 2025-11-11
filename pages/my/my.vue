@@ -24,10 +24,10 @@ const handleLogin = async() =>{
   <view class="login-container pageBg">
     <customNavBarVue title="我的" :isSearch="false"></customNavBarVue>
     <!-- 个人信息 -->
-    <view class="avatar">
-      <image v-if="!token" src="/static/image/my/default-avatar.png" mode="aspectFill"></image>
+    <view class="avatar" @click="handleLogin">
+      <image v-if="!token" src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png" mode="aspectFill"></image>
       <image v-if="token" :src="userInfo.avatar" mode="aspectFill"></image>
-      <view v-if="!token" @click="handleLogin" class="nickName">登录</view>
+      <view v-if="!token" class="nickName">未登录</view>
       <view class="nickName" v-if="token">{{userInfo.nickName}}</view>
       <!-- 修复判断逻辑 -->
     </view>

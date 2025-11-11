@@ -12,12 +12,12 @@ import { storeToRefs } from "pinia";
 import { useForumStore } from '@/store/forum.js'
 import { useUserStore } from "@/store/user.js";
 const userStore = useUserStore()
-const { userInfo } = userStore
+const { userInfo } = storeToRefs(userStore)
 const forumStore = useForumStore();
 const { articleList } = storeToRefs(forumStore)
 // 请求文章 -- 查询参数
 const articleParams = {
-  userId: userInfo.id || 0,
+  userId: userInfo.value?.id ?? 0,
   sortId1: 0, sortId2: 0,
   sortId3: 0
 }
@@ -26,7 +26,7 @@ onShow(() => {
   //获取分类
   getSort();
   //初次进入页面，将所有文章请求回来
-  getArticle({userId:userInfo.id || 0});
+  getArticle({userId:userInfo.value?.id ?? 0});
 });
 //获取文章列表
 // const articleList = ref([]);
@@ -109,7 +109,9 @@ const handleChangeSort1 = async (sortId1, index) => {
   // 如果 id 为 0 那就请求所有文章
   if (!sortId1) {
     // console.log();
-    console.log('全部',articleParams);
+    console.log('全部', articleParams);
+    console.log('apiAticleLIst:',articleParams);
+    
     getArticle(articleParams);
     return;
   }

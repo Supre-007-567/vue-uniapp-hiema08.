@@ -13,6 +13,11 @@ const { currentArticle, articleList } = storeToRefs(forumStore);
 defineProps({
   item: Object,
 });
+// if (userInfo.value.id) {
+//   console.log('test',true);
+// } else {
+//   console.log('test',false)
+// }
 // 查看某一篇文章  存入pinia
 const changeArticle = (item) => {
   currentArticle.value = item;
@@ -22,7 +27,20 @@ const changeArticle = (item) => {
 };
 // 用户行为
 const handleAction = async (params) => {
+
   //待做 --- 登录判断
+  if (!userInfo.value.id) {
+    uni.showModal({
+      title: '温馨提示',
+      content: '请登录后做此操作',
+      showCancel: false,
+      success: () => {
+        // console.log('test:', confirm, cancel)
+        uni.switchTab({ url: '/pages/my/my' })
+      }
+    })
+    return
+  }
   params.userId = userInfo.value.id;
   /*点赞*/
   if (params.actionType === 1) {
@@ -37,6 +55,7 @@ const handleAction = async (params) => {
       result.actionType1 = 0;
       result.upvote--;
       await apiAction(params);
+      console.log('取消点赞params',params);
       return;
     }
     //更新pinia
@@ -44,11 +63,13 @@ const handleAction = async (params) => {
     result.actionType1 = 1;
     result.upvote++;
     await apiAction(params);
+    console.log('点赞params',params);
     //如果有踩过，取消踩
     if (result.actionType3 !== 0) {
       params.actionType = 6
       result.actionType3 = 0
       await apiAction(params);
+      console.log('取消踩params',params);
     }
   }
   /*收藏*/
