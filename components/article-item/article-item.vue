@@ -25,16 +25,13 @@ const handleAction = async (params) => {
   //待做 --- 登录判断
   params.userId = userInfo.value.id;
   /*点赞*/
-  //在 pinia 仓库中查找用户所点击的文章信息
   if (params.actionType === 1) {
+    //在 pinia 仓库中查找用户所点击的文章信息
     const result = articleList.value.find((item) => {
       return item.id === params.postId;
     });
-
-    // console.log('点赞', result);
     // 已经点赞过了 - 取消点赞
     if (result.actionType1 !== 0) {
-      console.log("取消点赞");
       params.actionType = 4;
       //更新 pinia
       result.actionType1 = 0;
@@ -47,7 +44,7 @@ const handleAction = async (params) => {
     result.actionType1 = 1;
     result.upvote++;
     await apiAction(params);
-    //取消踩
+    //如果有踩过，取消踩
     if (result.actionType3 !== 0) {
       params.actionType = 6
       result.actionType3 = 0

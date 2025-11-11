@@ -10,14 +10,23 @@ import mpHtml from "@/components/mp-html/mp-html.vue";
 import articleItem from "@/components/article-item/article-item.vue";
 import { storeToRefs } from "pinia";
 import { useForumStore } from '@/store/forum.js'
+import { useUserStore } from "@/store/user.js";
+const userStore = useUserStore()
+const { userInfo } = userStore
 const forumStore = useForumStore();
 const { articleList } = storeToRefs(forumStore)
+// 请求文章 -- 查询参数
+const articleParams = {
+  userId: userInfo.id || 0,
+  sortId1: 0, sortId2: 0,
+  sortId3: 0
+}
 //初始化渲染页面
 onShow(() => {
   //获取分类
   getSort();
   //初次进入页面，将所有文章请求回来
-  getArticle();
+  getArticle({userId:userInfo.id || 0});
 });
 //获取文章列表
 // const articleList = ref([]);
@@ -26,6 +35,7 @@ const getArticle = async (data = {}) => {
     title: '加载中',
     mask:true
   })
+  //处理三级分类 + 富文本编辑器的图片
   const typeMap = {
     1: "速成",
     2: "精讲",
@@ -35,7 +45,6 @@ const getArticle = async (data = {}) => {
     6: "技巧",
   };
   const res = await apiSortIdSearch(data);
-  //处理三级分类 + 富文本编辑器的图片
   articleList.value = res.map((item) => {
     item.sortName3 = typeMap[item.sortId3] || ""; // 可设置默认值
     // 新增字段：用于显示的预览内容（去掉图片）
@@ -89,21 +98,28 @@ const handleChangeSort1 = async (sortId1, index) => {
   // 二三级分类/样式置空
   activeSort2.value = 0;
   currentSortId2.value = 0;
+  articleParams.sortId2 = currentSortId2.value
   activeSort3.value = 0;
   currentSortId3.value = 0;
+  articleParams.sortId3 = currentSortId3.value
   // 是否为重复请求
   if (currentSortId1.value === sortId1) return;
   currentSortId1.value = sortId1;
+  articleParams.sortId1 = currentSortId1.value
   // 如果 id 为 0 那就请求所有文章
   if (!sortId1) {
-    getArticle();
+    // console.log();
+    console.log('全部',articleParams);
+    getArticle(articleParams);
     return;
   }
+  // 不为 0 
   // 获取二级分类列表
   const res = await apiGetSort({ sortId1 });
   secondCategory.value = [{ sortId2: 0, name: "全部" }, ...res];
-
-  await getArticle({ sortId1 });
+  //获取文章
+  console.log(articleParams);
+  await getArticle(articleParams);
 };
 //切换二级分类 -- 显示文章
 const handleChangeSort2 = async (sortId2, index) => {
@@ -111,24 +127,28 @@ const handleChangeSort2 = async (sortId2, index) => {
   // 三级分类/样式置空
   activeSort3.value = 0;
   currentSortId3.value = 0;
+  articleParams.sortId3 = 0
+  // 是否为重复请求
   if (currentSortId2.value === sortId2) return
   currentSortId2.value = sortId2;
-
-  await getArticle({
-    sortId1: currentSortId1.value,
-    sortId2: currentSortId2.value,
-  });
+  articleParams.sortId1 = currentSortId1.value
+  articleParams.sortId2 = currentSortId2.value
+  
+  //获取文章
+  await getArticle(articleParams);
 };
 //点击三级分类 -- 显示文章
 const handleChangeSort3 = async (sortId3, index) => {
   activeSort3.value = index;
-
+  // 是否为重复请求
   if (currentSortId3.value === sortId3) return
   currentSortId3.value = sortId3;
-  let params = { sortId3: sortId3 };
-  if (currentSortId1.value) params.sortId1 = currentSortId1.value;
-  if (currentSortId2.value) params.sortId2 = currentSortId2.value;
-  await getArticle(params);
+  // let params = { sortId3: sortId3 };
+  articleParams.sortId3 = sortId3
+  if (currentSortId1.value) articleParams.sortId1 = currentSortId1.value;
+  if (currentSortId2.value) articleParams.sortId2 = currentSortId2.value;
+  //获取文章
+  await getArticle(articleParams);
 };
 
 //发布文章-跳转至富文本编辑器页面
