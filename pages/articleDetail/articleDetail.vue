@@ -25,7 +25,7 @@ const { currentArticle } = storeToRefs(forumStore);
       </view>
       <view class="author-info">
         <view class="avatar">
-          <image src="/static/image/my/default-avatar.png" mode="scaleToFill" />
+          <image :src="currentArticle.authorImage" mode="scaleToFill" />
           <view class="nick-name">{{ currentArticle.authorName }}</view>
         </view>
         <view class="follow">关注</view>

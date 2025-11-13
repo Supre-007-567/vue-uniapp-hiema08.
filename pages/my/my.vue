@@ -1,23 +1,64 @@
 <script setup>
-import { ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-import { request } from '../../utils/request';
-import customNavBarVue from '@/components/custom-nav-bar/custom-nav-bar.vue';
-import {apiLogin} from "@/api/user.js"
-import {useUserStore} from '@/store/user.js'
-import {storeToRefs} from 'pinia'
-const userStore = useUserStore()
-const { token,userInfo } = storeToRefs(userStore)
-const handleLogin = async() =>{
-    // 1. 获取 code
-    const { code } = await uni.login({ provider: 'weixin' });
-    console.log('登录code:',code);
-    if (!code) {
-      uni.showToast({ title: '登录失败', icon: 'none' });
-      return;
-    }
-    await userStore.fetchLogin({code})
-}
+// import { ref } from 'vue';
+import { onShow } from "@dcloudio/uni-app";
+import customNavBarVue from "@/components/custom-nav-bar/custom-nav-bar.vue";
+import { apiGetHistory } from "@/api/user.js";
+import { useUserStore } from "@/store/user.js";
+import { storeToRefs } from "pinia";
+import { ref, watchEffect } from "vue";
+// 历史记录列表
+const historyList = ref([])
+const userStore = useUserStore();
+const { token, userInfo } = storeToRefs(userStore);
+//浏览历史请求参数
+// 定义 historyParams 为响应式引用
+const historyParams = ref({
+  userId: userInfo.value.id,
+  history: userInfo.value.history
+});
+watchEffect(() => {
+  historyParams.value = {
+    userId: userInfo.value.id,  // userInfo 是响应式的
+    history: userInfo.value.history
+  };
+});
+onShow(async () => {
+  if (token.value) {
+    console.log("onshow-history-", historyParams.value.history);
+    await getHistory(historyParams.value);
+  }
+});
+
+const handleLogin = async () => {
+  uni.showLoading({
+    title: "加载中",
+    mask: true,
+  });
+  // 1. 获取 code
+  const { code } = await uni.login({ provider: "weixin" });
+  // console.log("登录code:", code);
+  if (!code) {
+    uni.showToast({ title: "登录失败", icon: "none" });
+    return;
+  }
+  await userStore.fetchLogin({ code });
+  uni.showToast({ title: "登录成功", icon: "none" });
+  // console.log("fun-history-1", historyParams.value); 
+  // console.log('fun-history-2',userInfo.value.id,userInfo.value.history)
+  await getHistory(historyParams.value); //登录之后请求历史记录
+
+  
+  setTimeout(() => {
+    uni.hideLoading();
+  }, 100);
+};
+
+//获取用户历史足迹
+const getHistory = async (data = {}) => {
+  const res = await apiGetHistory(data);
+  // console.log("history", res);
+  historyList.value = res
+};
 </script>
 
 <template>
@@ -25,21 +66,25 @@ const handleLogin = async() =>{
     <customNavBarVue title="我的" :isSearch="false"></customNavBarVue>
     <!-- 个人信息 -->
     <view class="avatar" @click="handleLogin">
-      <image v-if="!token" src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png" mode="aspectFill"></image>
+      <image v-if="!token" src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png"
+        mode="aspectFill"></image>
       <image v-if="token" :src="userInfo.avatar" mode="aspectFill"></image>
       <view v-if="!token" class="nickName">未登录</view>
-      <view class="nickName" v-if="token">{{userInfo.nickName}}</view>
+      <view class="nickName" v-if="token">{{ userInfo.nickName }}</view>
       <!-- 修复判断逻辑 -->
     </view>
     <!-- 历史足迹 -->
     <view class="my-history">
-    <!-- 个人功能列表 -->
-      <view class="title">
-        历史足迹
-      </view>
+      <view class="title">历史足迹</view>
+      <scroll-view class="history-box" scroll-x show-scrollbar="false" enable-flex>
+        <view class="history-items-container">
+          <view class="item" v-for="item in historyList" :key="item">{{ item.id }}</view>
+        </view>
+      </scroll-view>
     </view>
+    <!-- 个人功能列表 -->
     <view class="my-list">
-    <!-- 我的推荐/作品 -->
+      <!-- 我的推荐/作品 -->
       <view class="my-list-item">
         <view class="left">
           <uni-icons type="chatboxes" size="25" color="#79c6ec"></uni-icons>
@@ -60,7 +105,6 @@ const handleLogin = async() =>{
         </view>
       </view>
 
-      
       <!-- 我的收藏 -->
       <view class="my-list-item">
         <view class="left">
@@ -71,27 +115,6 @@ const handleLogin = async() =>{
           <uni-icons type="right" size="15" color="#aaa"></uni-icons>
         </view>
       </view>
-      <!-- 联系客服 -->
-     <!-- <view class="my-list-item">
-        <view class="left">
-          <uni-icons type="chat" size="25" color="#79c6ec"></uni-icons>
-          <text class="txt">联系我们</text>
-        </view>
-        <view class="right">
-          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
-        </view>
-      </view> -->
-      <!-- 小程序说明 -->
-      <!-- flag -->
-      <!-- <view class="my-list-item">
-        <view class="left">
-          <uni-icons type="flag" size="25" color="#79c6ec"></uni-icons>
-          <text class="txt">小程序说明</text>
-        </view>
-        <view class="right">
-          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
-        </view>
-      </view> -->
       <!-- 个人信息设置 -->
       <view class="my-list-item">
         <view class="left">
@@ -104,15 +127,6 @@ const handleLogin = async() =>{
       </view>
     </view>
     <view class="my-list">
-      <!-- <view class="my-list-item">
-        <view class="left">
-          <uni-icons type="auth" size="25" color="#79c6ec"></uni-icons>
-          <text class="txt">个人信息设置</text>
-        </view>
-        <view class="right">
-          <uni-icons type="right" size="15" color="#aaa"></uni-icons>
-        </view>
-      </view> -->
       <view class="my-list-item">
         <view class="left">
           <uni-icons type="chat" size="25" color="#FB7299"></uni-icons>
@@ -136,86 +150,122 @@ const handleLogin = async() =>{
 </template>
 
 <style lang="scss" scoped>
-  .login-container {
-    padding: 0 30rpx;
-    .avatar {
-      padding: 30rpx 0;
-      display: flex;
-      gap: 40rpx;
-      align-items: center;
-      image {
-        width: 100rpx;
-        height: 100rpx;
-        border-radius: 50rpx;
-      }
-      .nickName {
-        font-size: 40rpx;
-      }
+.login-container {
+  padding: 0 30rpx;
+
+  .avatar {
+    padding: 30rpx 0;
+    display: flex;
+    gap: 40rpx;
+    align-items: center;
+
+    image {
+      width: 100rpx;
+      height: 100rpx;
+      border-radius: 50rpx;
     }
-    .my-history {
-      width: 100%;
-      height: 200rpx;
-      padding: 20rpx 0;
-      box-sizing: border-box;
-      // background-color: pink;
-      border-bottom: 1px solid #eee;
-      border-top: 1px solid #eee;
-      .title {
-        font-size: 25rpx;
-      }
-    }
-    .my-list {
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 0 30rpx rgba(0, 0, 0, 0.05);
-      border-radius: 10rpx;
-      border:1px solid #eee;
-      margin-top: 25rpx;
-      animation: fadeInContainer 0.6s ease both;
-      .my-list-item {
-        padding: 20rpx 20px;
-        border-bottom: 1px solid #eee;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        .left {
-          display: flex;
-          align-items: center;
-          gap: 20rpx;
-          .txt {
-            font-size: 28rpx;
-            color: #666;
-          }
-        }
-        .right {
-          color: #aaa;
-        }
-      }
-    }
-  }
-  
-  
-  /* 整体容器淡入 */
-  @keyframes fadeInContainer {
-    from {
-      opacity: 0;
-      transform: translateY(100rpx);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
+
+    .nickName {
+      font-size: 40rpx;
     }
   }
 
-  /* 每个 item 的上浮入场 */
-  @keyframes fadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(40rpx) scale(0.96);
+  .my-history {
+    width: 100%;
+    /* 建议用 padding 控制高度，而非固定 height */
+    padding: 20rpx;
+    box-sizing: border-box;
+    border-bottom: 1px solid #ddd;
+    border-top: 1px solid #ddd;
+    /* my-history 作为 flex 容器，垂直排列 title 和 scroll-view */
+    display: flex;
+    flex-direction: column;
+    gap: 10rpx;
+    /* 增加一点间距 */
+
+    .title {
+      font-size: 25rpx;
     }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
+    .history-box {
+      width: 100%;
+      white-space: nowrap;
+
+      .history-items-container {
+        display: flex;
+        align-items: center;
+        .item {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 150rpx;
+          height: 60rpx;
+          background-color: skyblue;
+          // border-radius: 30rpx;
+          margin-right: 15rpx;
+          flex-shrink: 0;
+        }
+      }
+    }
+
+  }
+
+  .my-list {
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 30rpx rgba(0, 0, 0, 0.05);
+    border-radius: 10rpx;
+    border: 1px solid #eee;
+    margin-top: 25rpx;
+    animation: fadeInContainer 0.6s ease both;
+
+    .my-list-item {
+      padding: 20rpx 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .left {
+        display: flex;
+        align-items: center;
+        gap: 20rpx;
+
+        .txt {
+          font-size: 28rpx;
+          color: #666;
+        }
+      }
+
+      .right {
+        color: #aaa;
+      }
     }
   }
+}
+
+/* 整体容器淡入 */
+@keyframes fadeInContainer {
+  from {
+    opacity: 0;
+    transform: translateY(100rpx);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 每个 item 的上浮入场 */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(40rpx) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 </style>

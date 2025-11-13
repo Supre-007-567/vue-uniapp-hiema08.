@@ -48,3 +48,12 @@ export const apiAction = (data = {}) => {
     data
   })
 }
+
+//用户浏览帖子
+export const apiView = (data = {}) => {
+  return request({
+    url: "/forum/article/view",
+    method:'post',
+    data,
+  });
+}

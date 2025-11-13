@@ -8,3 +8,12 @@ export const apiLogin = (data={}) =>{
     data
   })
 }
+
+//请求浏览历史
+export const apiGetHistory = (data = {}) => {
+  return request({
+    url: "/forum/article/history",
+    method: 'post',
+    data
+  });
+}

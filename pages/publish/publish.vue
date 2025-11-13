@@ -1,51 +1,3 @@
-<template>
-  <view class="article-edit">
-    <!-- 封面上传 -->
-    <view class="coverImage">
-      <!-- 前端组件：选择图片后自动触发上传 -->
-      <uni-file-picker class="cover-picker" limit="1" title="上传封面" @select="handleImageSelect" @error="handleSelectError"></uni-file-picker>
-    </view>
-
-    <!-- 标题、分类输入 -->
-    <view class="form-box">
-      <input v-model="title" class="title-input" placeholder="请输入主标题" />
-      <!-- <input v-model="subtitle" class="subtitle-input" placeholder="请输入副标题（选填）" /> -->
-      <uni-data-select placeholder="请选择一级分类" v-model="sortId1" :localdata="sortList1" @change="changeSort1"></uni-data-select>
-      <uni-data-select placeholder="请选择二级分类" v-model="sortId2" :localdata="sortList2" @change="changeSort2"></uni-data-select>
-      <uni-data-select placeholder="请选择三级分类" v-model="sortId3" :localdata="sortList3" @change="changeSort3"></uni-data-select>
-    </view>
-
-    <!-- 富文本编辑器 -->
-    <view class="editor-wrapper">
-      <editor id="editor" class="editor" placeholder="在这里输入正文，可使用快捷键加粗、斜体等格式" @ready="onEditorReady" @input="onEditorInput"></editor>
-    </view>
-
-    <!-- 悬浮工具栏 -->
-    <view class="float-toolbar">
-      <!-- 打开富文本小工具栏 -->
-      <button class="float-btn" @click="toggleMiniToolbar">
-        <uni-icons type="compose" size="22" color="#fff"></uni-icons>
-      </button>
-
-      <button class="float-btn" @click="insertImage">
-        <uni-icons type="image" size="22" color="#fff"></uni-icons>
-      </button>
-      <!-- 上传 -->
-      <button class="float-btn" @click="getHtml">
-        <uni-icons type="upload" size="22" color="#fff"></uni-icons>
-      </button>
-    </view>
-
-    <!-- 小型富文本工具栏 -->
-    <transition name="fade">
-      <view v-if="showMiniToolbar" class="mini-toolbar">
-        <button class="mini-btn" @click="setBold">B</button>
-        <button class="mini-btn italic" @click="setItalic">I</button>
-      </view>
-    </transition>
-  </view>
-</template>
-
 <script setup>
 import { apiGetSort, apiPublishArticle } from '@/api/forum.js';
 import { onLoad,onShow } from '@dcloudio/uni-app';
@@ -55,8 +7,6 @@ import { useUserStore } from "@/store/user.js";
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 onLoad(() => {
-  console.log('okokokoko');
-
   if (!userInfo.value.id) {
     uni.showModal({
       title: '温馨提示',
@@ -69,13 +19,11 @@ onLoad(() => {
 
     return
   }
-  console.log('useInfo',userInfo.value.id);
+  console.log('useInfo-test',userInfo.value.id);
 
 })
-console.log('useInfo',userInfo.value.id);
-//temp数据
-const authorName = userInfo.nickName;
-const authorId = userInfo.id;
+
+const authorId = userInfo.value.id;
 onLoad(async () => {
   await getSort();
 });
@@ -111,7 +59,6 @@ const sortList3 = ref([
 //获取一级分类
 const getSort = async (data = {}) => {
   const res = await apiGetSort();
-  // console.log('一级分类', res);
   sortList1.value = res.map((item) => ({
     value: item.sortId1,
     text: item.name
@@ -276,8 +223,7 @@ const handleSelectError = (err) => {
 // 上传文章
 const getHtml = async () => {
   if (!title.value.trim()) return uni.showToast({ title: '请输入标题', icon: 'none' });
-  // if (!coverImage.value) return uni.showToast({ title: '请上传封面', icon: 'none' });
-  if (!sortId1.value) return uni.showToast({ title: '请选择分类', icon: 'none' });
+  if (!sortId1.value || !sortId2.value || !sortId3.value) return uni.showToast({ title: '请选择分类', icon: 'none' });
   editorCtx.value.getContents({
     success: async (result) => {
       console.log('文章HTML内容：', result.html);
@@ -287,7 +233,6 @@ const getHtml = async () => {
   
   const res = await apiPublishArticle({
     authorId,
-    authorName,
     title1: title.value,
     // title2: subtitle.value,
     coverImage: coverImage.value,
@@ -296,7 +241,16 @@ const getHtml = async () => {
     sortId2: sortId2.value,
     sortId3: sortId3.value
   });
-  console.log('文章上传', res);
+  console.log('文章上传params', {
+    authorId,
+    title1: title.value,
+    // title2: subtitle.value,
+    coverImage: coverImage.value,
+    content: contentHtml.value,
+    sortId1: sortId1.value,
+    sortId2: sortId2.value,
+    sortId3: sortId3.value
+  });
   if (res.id) {
     uni.showToast({ title: '发布成功', icon: 'success' });
     setTimeout(()=>{
@@ -309,6 +263,55 @@ const getHtml = async () => {
   }
 };
 </script>
+
+<template>
+  <view class="article-edit">
+    <!-- 封面上传 -->
+    <view class="coverImage">
+      <!-- 前端组件：选择图片后自动触发上传 -->
+      <uni-file-picker class="cover-picker" limit="1" title="上传封面" @select="handleImageSelect" @error="handleSelectError"></uni-file-picker>
+    </view>
+
+    <!-- 标题、分类输入 -->
+    <view class="form-box">
+      <input v-model="title" class="title-input" placeholder="请输入主标题" />
+      <!-- <input v-model="subtitle" class="subtitle-input" placeholder="请输入副标题（选填）" /> -->
+      <uni-data-select placeholder="请选择一级分类" v-model="sortId1" :localdata="sortList1" @change="changeSort1"></uni-data-select>
+      <uni-data-select placeholder="请选择二级分类" v-model="sortId2" :localdata="sortList2" @change="changeSort2"></uni-data-select>
+      <uni-data-select placeholder="请选择三级分类" v-model="sortId3" :localdata="sortList3" @change="changeSort3"></uni-data-select>
+    </view>
+
+    <!-- 富文本编辑器 -->
+    <view class="editor-wrapper">
+      <editor id="editor" class="editor" placeholder="在这里输入正文，可使用快捷键加粗、斜体等格式" @ready="onEditorReady" @input="onEditorInput"></editor>
+    </view>
+
+    <!-- 悬浮工具栏 -->
+    <view class="float-toolbar">
+      <!-- 打开富文本小工具栏 -->
+      <button class="float-btn" @click="toggleMiniToolbar">
+        <uni-icons type="compose" size="22" color="#fff"></uni-icons>
+      </button>
+
+      <button class="float-btn" @click="insertImage">
+        <uni-icons type="image" size="22" color="#fff"></uni-icons>
+      </button>
+      <!-- 上传 -->
+      <button class="float-btn" @click="getHtml">
+        <uni-icons type="upload" size="22" color="#fff"></uni-icons>
+      </button>
+    </view>
+
+    <!-- 小型富文本工具栏 -->
+    <transition name="fade">
+      <view v-if="showMiniToolbar" class="mini-toolbar">
+        <button class="mini-btn" @click="setBold">B</button>
+        <button class="mini-btn italic" @click="setItalic">I</button>
+      </view>
+    </transition>
+  </view>
+</template>
+
 
 <style lang="scss" scoped>
 .article-edit {

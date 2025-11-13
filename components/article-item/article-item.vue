@@ -6,40 +6,41 @@ import { useForumStore } from "@/store/forum.js";
 import { apiAction } from "@/api/forum.js";
 import { storeToRefs } from "pinia";
 import { useUserStore } from "@/store/user.js";
+import { apiView } from "@/api/forum.js";
 const userStore = useUserStore();
-const { userInfo } = storeToRefs(userStore);
+const { userInfo, token } = storeToRefs(userStore);
 const forumStore = useForumStore();
 const { currentArticle, articleList } = storeToRefs(forumStore);
 defineProps({
   item: Object,
 });
-// if (userInfo.value.id) {
-//   console.log('test',true);
-// } else {
-//   console.log('test',false)
-// }
 // 查看某一篇文章  存入pinia
-const changeArticle = (item) => {
+const changeArticle = async (item) => {
   currentArticle.value = item;
   uni.navigateTo({
     url: "/pages/articleDetail/articleDetail",
   });
+  // 如果已登录 那就发浏览记录请求 + 存入pinia
+  if (token.value) {
+    const res = await apiView({ userId: userInfo.value.id, articleId: item.id });
+    console.log("apiView", res);
+    userInfo.value.history.unshift(item.id);
+  }
 };
 // 用户行为
 const handleAction = async (params) => {
-
   //待做 --- 登录判断
   if (!userInfo.value.id) {
     uni.showModal({
-      title: '温馨提示',
-      content: '请登录后做此操作',
+      title: "温馨提示",
+      content: "请登录后做此操作",
       showCancel: false,
       success: () => {
         // console.log('test:', confirm, cancel)
-        uni.switchTab({ url: '/pages/my/my' })
-      }
-    })
-    return
+        uni.switchTab({ url: "/pages/my/my" });
+      },
+    });
+    return;
   }
   params.userId = userInfo.value.id;
   /*点赞*/
@@ -55,21 +56,21 @@ const handleAction = async (params) => {
       result.actionType1 = 0;
       result.upvote--;
       await apiAction(params);
-      console.log('取消点赞params',params);
+      console.log("取消点赞params", params);
       return;
     }
     //更新pinia
-    params.actionType = 1
+    params.actionType = 1;
     result.actionType1 = 1;
     result.upvote++;
     await apiAction(params);
-    console.log('点赞params',params);
+    console.log("点赞params", params);
     //如果有踩过，取消踩
     if (result.actionType3 !== 0) {
-      params.actionType = 6
-      result.actionType3 = 0
+      params.actionType = 6;
+      result.actionType3 = 0;
       await apiAction(params);
-      console.log('取消踩params',params);
+      console.log("取消踩params", params);
     }
   }
   /*收藏*/
@@ -95,19 +96,19 @@ const handleAction = async (params) => {
   if (params.actionType === 3) {
     // console.log('ok');
     const result = articleList.value.find((item) => {
-      return item.id === params.postId
-    })
+      return item.id === params.postId;
+    });
     //踩过了
     if (result.actionType3 !== 0) {
-      params.actionType = 6
-      result.actionType3 = 0
-      console.log('取消踩');
+      params.actionType = 6;
+      result.actionType3 = 0;
+      console.log("取消踩");
       await apiAction(params);
-      return
+      return;
     }
     //更新pinia
-    result.actionType3 = 1
-    params.actionType = 3
+    result.actionType3 = 1;
+    params.actionType = 3;
     await apiAction(params);
     if (result.actionType1 !== 0) {
       console.log("取消点赞");
@@ -130,13 +131,21 @@ const handleAction = async (params) => {
         <image :src="item.authorImage" mode="scaleToFill" />
         <text>{{ item.authorName }}</text>
       </view>
-      <uni-dateformat :date="item.createTime" format="yyyy-MM-dd"></uni-dateformat>
+      <uni-dateformat
+        :date="item.createTime"
+        format="yyyy-MM-dd"
+      ></uni-dateformat>
     </view>
     <!-- 文字叙述 + 文章封面 -->
-    <view class="title-box" @click="changeArticle(item)" :style="item.coverImage
-      ? 'grid-template-columns: 1fr 150rpx;'
-      : 'grid-template-columns: 1fr;'
-      ">
+    <view
+      class="title-box"
+      @click="changeArticle(item)"
+      :style="
+        item.coverImage
+          ? 'grid-template-columns: 1fr 150rpx;'
+          : 'grid-template-columns: 1fr;'
+      "
+    >
       <view class="left">
         <!-- 标题 -->
         <h1 class="forum-title1">{{ item.title1 }}</h1>
@@ -152,38 +161,63 @@ const handleAction = async (params) => {
     </view>
     <!-- 分类盒子 -->
     <view class="sortBox">
-      <view class="sort" v-if="item.sortId1"><span style="
+      <view class="sort" v-if="item.sortId1"
+        ><span
+          style="
             font-weight: 700;
             color: #fc84a6;
             font-size: 20rpx;
             margin-right: 3px;
-          ">#</span>{{ item.sortName1 }}
+          "
+          >#</span
+        >{{ item.sortName1 }}
       </view>
     </view>
     <!-- 操作盒子 -->
     <view class="actionBox">
       <!-- 点赞 -->
       <!-- hand-up-filled -->
-      <view class="action-item action-like" @click="handleAction({ actionType: 1, postId: item.id })"><uni-icons
-          :type="item.actionType1 ? 'hand-up-filled' : 'hand-up'" size="20"
-          :color="item.actionType1 ? '#FC84A6' : '#000'"></uni-icons>
+      <view
+        class="action-item action-like"
+        @click="handleAction({ actionType: 1, postId: item.id })"
+        ><uni-icons
+          :type="item.actionType1 ? 'hand-up-filled' : 'hand-up'"
+          size="20"
+          :color="item.actionType1 ? '#FC84A6' : '#000'"
+        ></uni-icons>
         <!-- 始终显示text（0也显示，避免DOM结构变化），仅隐藏0值 -->
         <text
-          :style="{ color: item.actionType1 ? '#FC84A6' : '#000', visibility: item.upvote > 0 ? 'visible' : 'hidden' }">
+          :style="{
+            color: item.actionType1 ? '#FC84A6' : '#000',
+            visibility: item.upvote > 0 ? 'visible' : 'hidden',
+          }"
+        >
           {{ item.upvote || 0 }}
         </text>
       </view>
       <!-- 踩 -->
       <view @click="handleAction({ actionType: 3, postId: item.id })">
-        <uni-icons :type="item.actionType3 ? 'hand-down-filled' : 'hand-down'" size="20"></uni-icons>
+        <uni-icons
+          :type="item.actionType3 ? 'hand-down-filled' : 'hand-down'"
+          size="20"
+        ></uni-icons>
       </view>
       <!-- 收藏 -->
-      <view class="action-item" @click="handleAction({ actionType: 2, postId: item.id })"><uni-icons size="20"
-          :color="item.actionType2 ? '#FECD10' : '#000'" :type="item.actionType2 ? 'star-filled' : 'star'"></uni-icons>
+      <view
+        class="action-item"
+        @click="handleAction({ actionType: 2, postId: item.id })"
+        ><uni-icons
+          size="20"
+          :color="item.actionType2 ? '#FECD10' : '#000'"
+          :type="item.actionType2 ? 'star-filled' : 'star'"
+        ></uni-icons>
       </view>
       <!-- 转发 -->
-      <view class="action-item" @click="handleAction({ actionType: 10086, id: item.id })"><uni-icons type="redo"
-          size="20"></uni-icons></view>
+      <view
+        class="action-item"
+        @click="handleAction({ actionType: 10086, id: item.id })"
+        ><uni-icons type="redo" size="20"></uni-icons
+      ></view>
     </view>
   </view>
 </template>
