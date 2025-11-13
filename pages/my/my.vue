@@ -24,7 +24,7 @@ watchEffect(() => {
 });
 onShow(async () => {
   if (token.value) {
-    console.log("onshow-history-", historyParams.value.history);
+    console.log("onshow-history-", historyParams.value);
     await getHistory(historyParams.value);
   }
 });
@@ -36,7 +36,6 @@ const handleLogin = async () => {
   });
   // 1. 获取 code
   const { code } = await uni.login({ provider: "weixin" });
-  // console.log("登录code:", code);
   if (!code) {
     uni.showToast({ title: "登录失败", icon: "none" });
     return;
@@ -47,7 +46,7 @@ const handleLogin = async () => {
   // console.log('fun-history-2',userInfo.value.id,userInfo.value.history)
   await getHistory(historyParams.value); //登录之后请求历史记录
 
-  
+
   setTimeout(() => {
     uni.hideLoading();
   }, 100);
@@ -56,7 +55,6 @@ const handleLogin = async () => {
 //获取用户历史足迹
 const getHistory = async (data = {}) => {
   const res = await apiGetHistory(data);
-  // console.log("history", res);
   historyList.value = res
 };
 </script>
@@ -78,7 +76,18 @@ const getHistory = async (data = {}) => {
       <view class="title">历史足迹</view>
       <scroll-view class="history-box" scroll-x show-scrollbar="false" enable-flex>
         <view class="history-items-container">
-          <view class="item" v-for="item in historyList" :key="item">{{ item.id }}</view>
+          <template v-for="item in historyList" :key="item">
+            <view class="item" v-if="item.coverImage">
+            <view class="coverImg">
+              <image :src="item.coverImage" mode="aspectFill" />
+            </view>
+            <text class="title">
+              {{ item.title1 }}
+            </text>
+            <!-- {{ item.id }} -->
+              <view class="time">今天 19:01</view>
+          </view>
+          </template>
         </view>
       </scroll-view>
     </view>
@@ -174,6 +183,7 @@ const getHistory = async (data = {}) => {
     width: 100%;
     /* 建议用 padding 控制高度，而非固定 height */
     padding: 20rpx;
+    padding-top: 5rpx;
     box-sizing: border-box;
     border-bottom: 1px solid #ddd;
     border-top: 1px solid #ddd;
@@ -185,7 +195,9 @@ const getHistory = async (data = {}) => {
 
     .title {
       font-size: 25rpx;
+      margin-bottom: 10rpx;
     }
+
     .history-box {
       width: 100%;
       white-space: nowrap;
@@ -193,16 +205,42 @@ const getHistory = async (data = {}) => {
       .history-items-container {
         display: flex;
         align-items: center;
+        gap: 20rpx;
+
         .item {
           display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 150rpx;
-          height: 60rpx;
-          background-color: skyblue;
+          flex-direction: column;
+          // align-items: center;
+          // justify-content: center;
+          // width: 150rpx;
+          // height: 60rpx;
+          // background-color: skyblue;
           // border-radius: 30rpx;
           margin-right: 15rpx;
           flex-shrink: 0;
+
+          .coverImg {
+            width: 170rpx;
+            height: 140rpx;
+
+            image {
+              width: 100%;
+              height: 100%;
+              border-radius: 10rpx;
+            }
+          }
+          .title {
+            font-size: 22rpx;
+            width: 140rpx;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .time {
+            font-size: 20rpx;
+            color: #ccc;
+          }
         }
       }
     }

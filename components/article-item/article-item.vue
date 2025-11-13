@@ -22,9 +22,13 @@ const changeArticle = async (item) => {
   });
   // 如果已登录 那就发浏览记录请求 + 存入pinia
   if (token.value) {
+    // console.log('apiView',{ userId: userInfo.value.id, articleId: item.id });
+    
     const res = await apiView({ userId: userInfo.value.id, articleId: item.id });
     console.log("apiView", res);
+    userInfo.value.history = res
     userInfo.value.history.unshift(item.id);
+    userInfo.value.history = [...new Set(userInfo.value.history)]
   }
 };
 // 用户行为
