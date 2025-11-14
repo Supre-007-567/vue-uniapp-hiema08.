@@ -1,20 +1,22 @@
 <script setup>
 /*
-  aticle-item 组件  接收父级(forum)传来的 item 
+  aticle-item 组件  接收父级(forum)传来的 item 展示单篇文章
 */
 import { useForumStore } from "@/store/forum.js";
-import { apiAction } from "@/api/forum.js";
 import { storeToRefs } from "pinia";
 import { useUserStore } from "@/store/user.js";
 import { apiView } from "@/api/forum.js";
+import useUserAction from "@/hooks/useUserAction";
+// 用户行为
+const { handleAction } = useUserAction()
 const userStore = useUserStore();
 const { userInfo, token } = storeToRefs(userStore);
 const forumStore = useForumStore();
-const { currentArticle, articleList } = storeToRefs(forumStore);
+const { currentArticle } = storeToRefs(forumStore);
 defineProps({
   item: Object,
 });
-// 查看某一篇文章  存入pinia
+// 查看某一篇文章  存入pinia - 以供 articleDetail 页面使用
 const changeArticle = async (item) => {
   currentArticle.value = item;
   uni.navigateTo({
@@ -22,107 +24,11 @@ const changeArticle = async (item) => {
   });
   // 如果已登录 那就发浏览记录请求 + 存入pinia
   if (token.value) {
-    // console.log('apiView',{ userId: userInfo.value.id, articleId: item.id });
-    
     const res = await apiView({ userId: userInfo.value.id, articleId: item.id });
-    console.log("apiView", res);
+    // res : 请求该用户最新的浏览历史记录(与后端数据同步)
+    // console.log("apiView", res);
     userInfo.value.history = res
-    userInfo.value.history.unshift(item.id);
-    userInfo.value.history = [...new Set(userInfo.value.history)]
-  }
-};
-// 用户行为
-const handleAction = async (params) => {
-  //待做 --- 登录判断
-  if (!userInfo.value.id) {
-    uni.showModal({
-      title: "温馨提示",
-      content: "请登录后做此操作",
-      showCancel: false,
-      success: () => {
-        // console.log('test:', confirm, cancel)
-        uni.switchTab({ url: "/pages/my/my" });
-      },
-    });
-    return;
-  }
-  params.userId = userInfo.value.id;
-  /*点赞*/
-  if (params.actionType === 1) {
-    //在 pinia 仓库中查找用户所点击的文章信息
-    const result = articleList.value.find((item) => {
-      return item.id === params.postId;
-    });
-    // 已经点赞过了 - 取消点赞
-    if (result.actionType1 !== 0) {
-      params.actionType = 4;
-      //更新 pinia
-      result.actionType1 = 0;
-      result.upvote--;
-      await apiAction(params);
-      console.log("取消点赞params", params);
-      return;
-    }
-    //更新pinia
-    params.actionType = 1;
-    result.actionType1 = 1;
-    result.upvote++;
-    await apiAction(params);
-    console.log("点赞params", params);
-    //如果有踩过，取消踩
-    if (result.actionType3 !== 0) {
-      params.actionType = 6;
-      result.actionType3 = 0;
-      await apiAction(params);
-      console.log("取消踩params", params);
-    }
-  }
-  /*收藏*/
-  if (params.actionType === 2) {
-    const result = articleList.value.find((item) => {
-      return item.id === params.postId;
-    });
-    if (result.actionType2 !== 0) {
-      console.log("取消收藏");
-      params.actionType = 5;
-      //更新pinia状态
-      result.actionType2 = 0;
-      await apiAction(params);
-      return;
-    }
-    result.actionType2 = 1;
-    result.enshrine++;
-    console.log("params", params);
-    const res = await apiAction(params);
-    console.log("收藏", res);
-  }
-  /*踩*/
-  if (params.actionType === 3) {
-    // console.log('ok');
-    const result = articleList.value.find((item) => {
-      return item.id === params.postId;
-    });
-    //踩过了
-    if (result.actionType3 !== 0) {
-      params.actionType = 6;
-      result.actionType3 = 0;
-      console.log("取消踩");
-      await apiAction(params);
-      return;
-    }
-    //更新pinia
-    result.actionType3 = 1;
-    params.actionType = 3;
-    await apiAction(params);
-    if (result.actionType1 !== 0) {
-      console.log("取消点赞");
-      params.actionType = 4;
-      //更新 pinia
-      result.actionType1 = 0;
-      result.upvote--;
-      await apiAction(params);
-      return;
-    }
+    userInfo.value.history = [...new Set(userInfo.value.history)] // 去重
   }
 };
 </script>
@@ -362,7 +268,6 @@ const handleAction = async (params) => {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    // margin-top: 20rpx;
     padding-top: 10rpx;
     align-items: center;
 

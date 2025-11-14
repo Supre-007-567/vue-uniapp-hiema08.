@@ -1,3 +1,6 @@
+/*
+  @/store/forum.js论坛仓库
+*/
 import { defineStore } from "pinia";
 import { ref } from "vue";
 export const useForumStore = defineStore("forum", () => {

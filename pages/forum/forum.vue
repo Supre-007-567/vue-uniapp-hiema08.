@@ -6,7 +6,6 @@ import { getTabBrHeight } from "@/utils/system.js";
 import { ref } from "vue";
 import { apiGetSort, apiSortIdSearch } from "@/api/forum.js";
 import { onShow, onHide } from "@dcloudio/uni-app";
-import mpHtml from "@/components/mp-html/mp-html.vue";
 import articleItem from "@/components/article-item/article-item.vue";
 import { storeToRefs } from "pinia";
 import { useForumStore } from '@/store/forum.js'
@@ -57,7 +56,7 @@ const getArticle = async (data = {}) => {
   });
   setTimeout(() => {
     uni.hideLoading()
-  }, 100);
+  }, 50);
 };
 //分类高亮
 const activeSort1 = ref(0);
@@ -232,7 +231,11 @@ onHide(() => {
   // 分类区域
   .sortBox {
     padding-top: 20rpx;
-
+    // padding-bottom: 10rpx;
+    position: sticky;
+    top: 0rpx;
+    background-color: #fafafa;
+    z-index: 100;
     >.scrollBox {
       display: flex;
       flex-wrap: nowrap;

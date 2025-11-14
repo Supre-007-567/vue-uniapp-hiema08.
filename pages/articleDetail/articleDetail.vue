@@ -6,6 +6,9 @@ import { storeToRefs } from "pinia";
 import mpHtml from '@/components/mp-html/mp-html.vue'
 import { ref } from "vue";
 import { useForumStore } from "@/store/forum.js";
+import useUserAction from "@/hooks/useUserAction";
+// 处理用户行为
+const { handleAction } = useUserAction()
 const forumStore = useForumStore();
 const { currentArticle } = storeToRefs(forumStore);
 </script>
@@ -35,7 +38,57 @@ const { currentArticle } = storeToRefs(forumStore);
     <view class="content">
       <mp-html selectable preview-img :content="currentArticle.content" />
     </view>
+    <!-- 评论列表 -->
+    <!-- <view class="comment-list">
+      <view class="comment-item"></view>
+    </view> -->
+   
   </view>
+   <!-- 用户行为 -->
+    <view class="actionBox">
+      <!-- 点赞 -->
+      <!-- hand-up-filled -->
+        <view
+          class="action-item action-like"
+          @click="handleAction({ actionType: 1, postId: currentArticle.id })"
+          ><uni-icons
+            :type="currentArticle.actionType1 ? 'hand-up-filled' : 'hand-up'"
+            size="20"
+            :color="currentArticle.actionType1 ? '#FC84A6' : '#000'"
+          ></uni-icons>
+          <text
+            :style="{
+              color: currentArticle.actionType1 ? '#FC84A6' : '#000',
+              visibility: currentArticle.upvote > 0 ? 'visible' : 'hidden',
+            }"
+          >
+            {{ currentArticle.upvote || 0 }}
+          </text>
+        </view>
+        <!-- 踩 -->
+        <!-- <view @click="handleAction({ actionType: 3, postId: currentArticle.id })">
+          <uni-icons
+            :type="currentArticle.actionType3 ? 'hand-down-filled' : 'hand-down'"
+            size="20"
+          ></uni-icons>
+        </view> -->
+        <!-- 收藏 -->
+        <view
+          class="action-item"
+          @click="handleAction({ actionType: 2, postId: currentArticle.id })"
+          ><uni-icons
+            size="20"
+            :color="currentArticle.actionType2 ? '#FECD10' : '#000'"
+            :type="currentArticle.actionType2 ? 'star-filled' : 'star'"
+          ></uni-icons>
+        </view>
+        <!-- 转发 -->
+        <view
+          class="action-item"
+          @click="handleAction({ actionType: 10086, id: currentArticle.id })"
+          ><uni-icons type="redo" size="20"></uni-icons
+        ></view>
+    </view>
 </template>
 
 <style lang="scss" scoped>
@@ -114,5 +167,34 @@ const { currentArticle } = storeToRefs(forumStore);
       margin: 10px 0;
     }
   }
+  .comment-list {
+    padding: 1000rpx 0;
+    background-color: skyblue;
+    .comment-item {
+
+    }
+  }
+
 }
+  .actionBox {
+    width: 85%;
+    border-radius: 999rpx;
+    padding: 20rpx 0;
+    background-color: #D3E3FD;
+    position: fixed;
+    z-index: 1000;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    align-items: center;
+  .action-like {
+    display: flex;
+    width: 80rpx;
+    justify-content: center;
+    align-items: center;
+  }
+  }
 </style>

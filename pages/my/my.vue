@@ -1,4 +1,12 @@
+
 <script setup>
+/*
+  @/pages/my/my.vue 我的页面
+  主要功能：
+    登录
+    历史足迹
+    用户信息修改
+*/
 // import { ref } from 'vue';
 import { onShow } from "@dcloudio/uni-app";
 import customNavBarVue from "@/components/custom-nav-bar/custom-nav-bar.vue";
@@ -78,15 +86,17 @@ const getHistory = async (data = {}) => {
         <view class="history-items-container">
           <template v-for="item in historyList" :key="item">
             <view class="item" v-if="item.coverImage">
-            <view class="coverImg">
-              <image :src="item.coverImage" mode="aspectFill" />
+              <view class="coverImg">
+                <image :src="item.coverImage" mode="aspectFill" />
+              </view>
+              <text class="title">
+                {{ item.title1 }}
+              </text>
+              <!-- {{ item.id }} -->
+              <view class="time">
+                <uni-dateformat :date="item.createTime" format="yyyy-MM-dd"></uni-dateformat>
+              </view>
             </view>
-            <text class="title">
-              {{ item.title1 }}
-            </text>
-            <!-- {{ item.id }} -->
-              <view class="time">今天 19:01</view>
-          </view>
           </template>
         </view>
       </scroll-view>
@@ -229,6 +239,7 @@ const getHistory = async (data = {}) => {
               border-radius: 10rpx;
             }
           }
+
           .title {
             font-size: 22rpx;
             width: 140rpx;
@@ -237,9 +248,10 @@ const getHistory = async (data = {}) => {
             overflow: hidden;
             text-overflow: ellipsis;
           }
+
           .time {
             font-size: 20rpx;
-            color: #ccc;
+            color: #bebebe;
           }
         }
       }

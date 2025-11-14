@@ -323,7 +323,7 @@ const getHtml = async () => {
     margin-bottom: 40rpx;
 
     .cover-picker {
-      background: #fff;
+      background: #fff !important;
       border-radius: 20rpx;
       box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
       padding: 30rpx;
