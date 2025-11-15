@@ -5,7 +5,7 @@
 import { getTabBrHeight } from "@/utils/system.js";
 import { ref } from "vue";
 import { apiGetSort, apiSortIdSearch } from "@/api/forum.js";
-import { onShow, onHide } from "@dcloudio/uni-app";
+import { onShow, onHide,onReachBottom,onLoad,onUnload } from "@dcloudio/uni-app";
 import articleItem from "@/components/article-item/article-item.vue";
 import { storeToRefs } from "pinia";
 import { useForumStore } from '@/store/forum.js'
@@ -21,14 +21,18 @@ const { articleList } = storeToRefs(forumStore)
 const articleParams = {
   userId: userInfo.value?.id ?? 0,
   sortId1: 0, sortId2: 0,
-  sortId3: 0
+  sortId3: 0,
+  pageNum: 1,
+  pageSize: 6
 }
+// 数据是否加载完毕
+const noData = ref(false)
 //初始化渲染页面
-onShow(() => {
+onLoad(() => {
   //获取分类
   getSort();
   //初次进入页面，将所有文章请求回来
-  getArticle({userId:userInfo.value?.id ?? 0});
+  getArticle({userId:userInfo.value?.id ?? 0,pageSize: 6,pageNum: 1});
 });
 //获取文章列表
 // const articleList = ref([]);
@@ -47,7 +51,13 @@ const getArticle = async (data = {}) => {
     6: "技巧",
   };
   const res = await apiSortIdSearch(data);
-  articleList.value = res.map((item) => {
+  if (res.rows.length === 0) {
+    uni.hideLoading()
+    noData.value = true
+    return
+  }
+  articleList.value = [...articleList.value,...res.rows]
+  articleList.value = articleList.value.map((item) => {
     item.sortName3 = typeMap[item.sortId3] || ""; // 可设置默认值
     // 新增字段：用于显示的预览内容（去掉图片）
     const previewContent = item.content.replace(/<img[^>]*>/g, "");
@@ -163,14 +173,28 @@ const handlePublish = () => {
   });
 };
 
-onHide(() => {
-  // console.log('formHide');
+
+//触底加载
+onReachBottom(()=>{
+  console.log(123);
+  if (noData.value) {
+    return uni.showToast({
+      title: '没有更多数据了', 
+      icon:'none'
+    })
+  }
+  articleParams.pageNum++
+  getArticle(articleParams)
+})
+
+onUnload(() => {
   activeSort1.value = 0
   activeSort2.value = 0
   activeSort3.value = 0
   currentSortId1.value = 0
   currentSortId2.value = 0
   currentSortId3.value = 0
+  articleList.value = []
 })
 </script>
 

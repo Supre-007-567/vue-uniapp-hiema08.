@@ -178,8 +178,8 @@ const { currentArticle } = storeToRefs(forumStore);
   border-radius: 999rpx;
   padding: 0 26rpx;
 
-  background: rgba(255, 255, 255, 0.7); // ✨ 半透明白色
-  backdrop-filter: blur(8rpx);          // 毛玻璃
+  background: rgba(255, 255, 255, 0.7); 
+  backdrop-filter: blur(8rpx);
   -webkit-backdrop-filter: blur(8rpx);
   box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.12);
 
@@ -226,57 +226,4 @@ const { currentArticle } = storeToRefs(forumStore);
     }
   }
 }
-
-// .actionBox {
-//   width: 80%;
-//   max-width: 750rpx;
-//   border-radius: 999rpx;
-//   padding: 0 26rpx;
-
-//   background-color: #f5f5f5;  // 🌫️ 稍微偏暖的浅灰
-//   box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.08);
-
-//   position: fixed;
-//   z-index: 1000;
-//   bottom: 40rpx;
-//   left: 50%;
-//   transform: translateX(-50%);
-
-//   display: flex;
-//   justify-content: space-evenly;
-//   align-items: center;
-
-//   .action-item {
-//     width: 100rpx;
-//     height: 100rpx;
-//     border-radius: 50%;
-//     display: flex;
-//     justify-content: center;
-//     align-items: center;
-
-//     transition: transform 0.15s ease;
-
-//     &:active {
-//       transform: scale(0.88);
-//     }
-
-//     text {
-//       margin-left: 6rpx;
-//       font-size: 26rpx;
-//       font-weight: 500;
-//       color: #444;
-//     }
-//   }
-
-//   .action-like {
-//     width: 120rpx;
-//     display: flex;
-//     justify-content: space-between;
-//     align-items: center;
-
-//     uni-icons {
-//       margin-right: 4rpx;
-//     }
-//   }
-// }
 </style>

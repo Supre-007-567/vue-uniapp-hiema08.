@@ -38,7 +38,7 @@ const changeArticle = async (item) => {
     <!-- 作者信息 -->
     <view class="info">
       <view class="author">
-        <image :src="item.authorImage" mode="scaleToFill" />
+        <image :src="item.authorImage" mode="aspectFill" />
         <text>{{ item.authorName }}</text>
       </view>
       <uni-dateformat
