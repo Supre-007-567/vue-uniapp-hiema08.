@@ -17,3 +17,12 @@ export const apiGetHistory = (data = {}) => {
     data
   });
 }
+
+//修改个人信息
+export const apiSetInfo = (data = {}) => {
+  return request({
+    url: "/Wechat/update",
+    method: 'post',
+    data
+  });
+}

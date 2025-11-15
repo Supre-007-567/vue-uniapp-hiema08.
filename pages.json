@@ -44,6 +44,12 @@
       "style": {
         "navigationBarTitleText": "文章详情"
       }
+    },
+    {
+      "path": "pages/setUserInfo/setUserInfo",
+      "style": {
+        "navigationBarTitleText": "设置个人信息"
+      }
     }
 	],
 	"globalStyle": {

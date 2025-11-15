@@ -10,15 +10,15 @@ import { useUserStore } from "@/store/user.js";
 import { apiAction } from "@/api/forum";
 import { storeToRefs } from "pinia";
 const forumStore = useForumStore();
-const { currentArticle, articleList } = storeToRefs(forumStore);
+const { articleList } = storeToRefs(forumStore);
 const userStore = useUserStore();
-const { userInfo } = storeToRefs(userStore);
+const { userInfo,token } = storeToRefs(userStore);
 
 
 export default function () {
   // 登录校验
   const ensureLogin = () => {
-    if (!userInfo.value.id) {
+    if (!token.value) {
       uni.showModal({
         title: "温馨提示",
         content: "请登录后做此操作",
@@ -29,6 +29,7 @@ export default function () {
       });
       return false;
     }
+    
     return true;
   };
   // 用户行为
@@ -105,5 +106,6 @@ export default function () {
   };
   return {
     handleAction,
+    ensureLogin,
   };
 }

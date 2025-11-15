@@ -65,17 +65,29 @@ const getHistory = async (data = {}) => {
   const res = await apiGetHistory(data);
   historyList.value = res
 };
+
+//个人信息设置
+const toSetInfo = () => {
+  console.log('setting');
+  uni.navigateTo({ url: '/pages/setUserInfo/setUserInfo' })
+}
+
+//我的收藏
+const toFavorite = () => {
+  console.log('favorite');
+  
+}
 </script>
 
 <template>
   <view class="login-container pageBg">
     <customNavBarVue title="我的" :isSearch="false"></customNavBarVue>
     <!-- 个人信息 -->
-    <view class="avatar" @click="handleLogin">
-      <image v-if="!token" src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png"
+    <view class="avatar">
+      <image v-if="!token" @click="handleLogin" src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png"
         mode="aspectFill"></image>
       <image v-if="token" :src="userInfo.avatar" mode="aspectFill"></image>
-      <view v-if="!token" class="nickName">未登录</view>
+      <view v-if="!token" @click="handleLogin" class="nickName">未登录</view>
       <view class="nickName" v-if="token">{{ userInfo.nickName }}</view>
       <!-- 修复判断逻辑 -->
     </view>
@@ -94,7 +106,7 @@ const getHistory = async (data = {}) => {
               </text>
               <!-- {{ item.id }} -->
               <view class="time">
-                <uni-dateformat :date="item.createTime" format="yyyy-MM-dd"></uni-dateformat>
+                <uni-dateformat :date="item.viewTime" format="yyyy-MM-dd"></uni-dateformat>
               </view>
             </view>
           </template>
@@ -125,7 +137,7 @@ const getHistory = async (data = {}) => {
       </view>
 
       <!-- 我的收藏 -->
-      <view class="my-list-item">
+      <view class="my-list-item" @click="toFavorite">
         <view class="left">
           <uni-icons type="star" size="25" color="#79c6ec"></uni-icons>
           <text class="txt">我的收藏</text>
@@ -135,7 +147,7 @@ const getHistory = async (data = {}) => {
         </view>
       </view>
       <!-- 个人信息设置 -->
-      <view class="my-list-item">
+      <view class="my-list-item" @click="toSetInfo">
         <view class="left">
           <uni-icons type="auth" size="25" color="#79c6ec"></uni-icons>
           <text class="txt">个人信息设置</text>

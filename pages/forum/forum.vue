@@ -10,6 +10,9 @@ import articleItem from "@/components/article-item/article-item.vue";
 import { storeToRefs } from "pinia";
 import { useForumStore } from '@/store/forum.js'
 import { useUserStore } from "@/store/user.js";
+import useUserAction from "@/hooks/useUserAction";
+// 用户行为
+const { ensureLogin } = useUserAction()
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const forumStore = useForumStore();
@@ -154,6 +157,7 @@ const handleChangeSort3 = async (sortId3, index) => {
 
 //发布文章-跳转至富文本编辑器页面
 const handlePublish = () => {
+  if (!ensureLogin()) return
   uni.navigateTo({
     url: "/pages/publish/publish",
   });

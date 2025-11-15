@@ -6,23 +6,6 @@ import { storeToRefs } from "pinia";
 import { useUserStore } from "@/store/user.js";
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
-onLoad(() => {
-  if (!userInfo.value.id) {
-    uni.showModal({
-      title: '温馨提示',
-      content: '请登录后做此操作',
-      showCancel: false,
-      success: () => {
-        uni.switchTab({ url: '/pages/my/my' })
-      }
-    })
-
-    return
-  }
-  console.log('useInfo-test',userInfo.value.id);
-
-})
-
 const authorId = userInfo.value.id;
 onLoad(async () => {
   await getSort();
