@@ -5,7 +5,7 @@
 import { getTabBrHeight } from "@/utils/system.js";
 import { ref } from "vue";
 import { apiGetSort, apiSortIdSearch } from "@/api/forum.js";
-import { onShow, onHide,onReachBottom,onLoad,onUnload } from "@dcloudio/uni-app";
+import { onShow, onHide, onReachBottom, onLoad, onUnload } from "@dcloudio/uni-app";
 import articleItem from "@/components/article-item/article-item.vue";
 import { storeToRefs } from "pinia";
 import { useForumStore } from '@/store/forum.js'
@@ -18,7 +18,7 @@ const { userInfo } = storeToRefs(userStore)
 const forumStore = useForumStore();
 const { articleList } = storeToRefs(forumStore)
 // 请求文章 -- 查询参数
-const articleParams = {
+let articleParams = {
   userId: userInfo.value?.id ?? 0,
   sortId1: 0, sortId2: 0,
   sortId3: 0,
@@ -32,14 +32,14 @@ onLoad(() => {
   //获取分类
   getSort();
   //初次进入页面，将所有文章请求回来
-  getArticle({userId:userInfo.value?.id ?? 0,pageSize: 6,pageNum: 1});
+  getArticle({ userId: userInfo.value?.id ?? 0, pageSize: 6, pageNum: 1 });
 });
 //获取文章列表
 // const articleList = ref([]);
 const getArticle = async (data = {}) => {
   uni.showLoading({
     title: '加载中',
-    mask:true
+    mask: true
   })
   //处理三级分类 + 富文本编辑器的图片
   const typeMap = {
@@ -51,12 +51,16 @@ const getArticle = async (data = {}) => {
     6: "技巧",
   };
   const res = await apiSortIdSearch(data);
+  if (res.rows.length < articleParams.pageSize) {
+    uni.hideLoading()
+    noData.value = true
+  }
   if (res.rows.length === 0) {
     uni.hideLoading()
     noData.value = true
     return
   }
-  articleList.value = [...articleList.value,...res.rows]
+  articleList.value = [...articleList.value, ...res.rows]
   articleList.value = articleList.value.map((item) => {
     item.sortName3 = typeMap[item.sortId3] || ""; // 可设置默认值
     // 新增字段：用于显示的预览内容（去掉图片）
@@ -67,6 +71,7 @@ const getArticle = async (data = {}) => {
       previewContent, // 新增字段，不影响原 content
     };
   });
+
   setTimeout(() => {
     uni.hideLoading()
   }, 50);
@@ -98,7 +103,7 @@ const thirdCategory = ref([
   { sortId3: 6, name: "技巧" },
 ]);
 //获取一级分类
-const getSort = async (data = {}) => {
+const getSort = async () => {
   const res = await apiGetSort();
   // console.log("一级分类", res);
   firstCategory.value = [{ sortId1: 0, name: "全部" }, ...res];
@@ -106,6 +111,9 @@ const getSort = async (data = {}) => {
 
 //切换一级分类 -- 获取二级分类 -- 显示文章
 const handleChangeSort1 = async (sortId1, index) => {
+  articleList.value = []
+  articleParams.pageNum = 1
+  noData.value = false
   activeSort1.value = index;
   // 二三级分类/样式置空
   activeSort2.value = 0;
@@ -122,8 +130,15 @@ const handleChangeSort1 = async (sortId1, index) => {
   if (!sortId1) {
     // console.log();
     console.log('全部', articleParams);
-    console.log('apiAticleLIst:',articleParams);
-    
+    console.log('apiAticleLIst:', articleParams);
+    articleParams = {
+      userId: userInfo.value?.id ?? 0,
+      sortId1: 0,
+      sortId2: 0,
+      sortId3: 0,
+      pageNum: 1,
+      pageSize: 6
+    }
     getArticle(articleParams);
     return;
   }
@@ -137,6 +152,9 @@ const handleChangeSort1 = async (sortId1, index) => {
 };
 //切换二级分类 -- 显示文章
 const handleChangeSort2 = async (sortId2, index) => {
+  articleList.value = []
+  articleParams.pageNum = 1
+  noData.value = false
   activeSort2.value = index;
   // 三级分类/样式置空
   activeSort3.value = 0;
@@ -147,12 +165,15 @@ const handleChangeSort2 = async (sortId2, index) => {
   currentSortId2.value = sortId2;
   articleParams.sortId1 = currentSortId1.value
   articleParams.sortId2 = currentSortId2.value
-  
+
   //获取文章
   await getArticle(articleParams);
 };
 //点击三级分类 -- 显示文章
 const handleChangeSort3 = async (sortId3, index) => {
+  articleList.value = []
+  articleParams.pageNum = 1
+  noData.value = false
   activeSort3.value = index;
   // 是否为重复请求
   if (currentSortId3.value === sortId3) return
@@ -175,12 +196,12 @@ const handlePublish = () => {
 
 
 //触底加载
-onReachBottom(()=>{
+onReachBottom(() => {
   console.log(123);
   if (noData.value) {
     return uni.showToast({
-      title: '没有更多数据了', 
-      icon:'none'
+      title: '没有更多数据了',
+      icon: 'none'
     })
   }
   articleParams.pageNum++
@@ -210,7 +231,7 @@ onUnload(() => {
             @click="handleChangeSort1(item.sortId1, index)" class="forum-btn-sort">
             <view class="tag-view" :class="{ active: activeSort1 === index }">{{
               item.name
-              }}</view>
+            }}</view>
           </view>
         </scroll-view>
       </template>
@@ -247,6 +268,10 @@ onUnload(() => {
       <uni-icons type="plusempty" size="22" color="#fff"></uni-icons>
     </view>
   </view>
+  <!-- 触底数据加载完毕 -->
+  <view class="loadingLayout" v-if="articleList.length || noData">
+    <uni-load-more :status="noData ? 'noMore' : 'loading'"></uni-load-more>
+  </view>
 </template>
 
 <style scoped lang="scss">
@@ -264,6 +289,7 @@ onUnload(() => {
     top: 0rpx;
     background-color: #fafafa;
     z-index: 100;
+
     >.scrollBox {
       display: flex;
       flex-wrap: nowrap;
@@ -326,7 +352,6 @@ onUnload(() => {
     align-items: center;
     position: fixed;
     left: 50%;
-    bottom: 0;
     transform: translate(-50%, 0);
     background: linear-gradient(135deg, #3b82f6, #2563eb);
     border-radius: 50%;
