@@ -1,4 +1,3 @@
-
 <script setup>
 /*
   @/pages/my/my.vue 我的页面
@@ -14,6 +13,13 @@ import { apiGetHistory } from "@/api/user.js";
 import { useUserStore } from "@/store/user.js";
 import { storeToRefs } from "pinia";
 import { ref, watchEffect } from "vue";
+//是否同意用户协议
+const isAgree = ref(false)
+const handlAgree = () => {
+  console.log(isAgree.value);
+  isAgree.value = !isAgree.value
+
+}
 // 历史记录列表
 const historyList = ref([])
 const userStore = useUserStore();
@@ -75,17 +81,42 @@ const toSetInfo = () => {
 //我的收藏
 const toFavorite = () => {
   console.log('favorite');
-  
+
 }
 </script>
 
 <template>
-  <view class="login-container pageBg">
+  <view class="unLogin" v-if="!token">
+    <view class="unLoginBox">
+      <view class="handleLogin" @click="handleLogin">
+        <uni-icons type="weixin" size="30" color="#fff"></uni-icons>
+        <text>微信一键登录</text>
+      </view>
+      <view class="agreement">
+        <!-- 使用 label 包裹，点击文字或自定义框都能触发 checkbox -->
+        <label class="custom-checkbox" @click="handlAgree">
+          <!-- 1. 隐藏原生 checkbox -->
+          <checkbox value="cb" :checked="isAgree" class="native-checkbox" />
+
+          <!-- 2. 创建视觉替身 -->
+          <view class="checkbox-icon">
+            <text class="checkbox-checkmark" v-if="isAgree">✓</text>
+          </view>
+
+          <text class="agreement-text">
+            同意<text style="color: #0468BC;">用户服务协议</text>和<text style="color: #0468BC;">隐私条款</text>
+          </text>
+        </label>
+      </view>
+    </view>
+  </view>
+  <view v-else class="login-container pageBg">
     <customNavBarVue title="我的" :isSearch="false"></customNavBarVue>
     <!-- 个人信息 -->
     <view class="avatar">
-      <image v-if="!token" @click="handleLogin" src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png"
-        mode="aspectFill"></image>
+      <image v-if="!token" @click="handleLogin"
+        src="https://test-4688.oss-cn-beijing.aliyuncs.com/73562ede-609d-4e3d-8f78-446f58ffb09e.png" mode="aspectFill">
+      </image>
       <image v-if="token" :src="userInfo.avatar" mode="aspectFill"></image>
       <view v-if="!token" @click="handleLogin" class="nickName">未登录</view>
       <view class="nickName" v-if="token">{{ userInfo.nickName }}</view>
@@ -181,6 +212,88 @@ const toFavorite = () => {
 </template>
 
 <style lang="scss" scoped>
+.unLogin {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .unLoginBox {
+    .handleLogin {
+      background-color: #03DA6B;
+      display: flex;
+      gap: 10rpx;
+      align-items: center;
+      padding: 15rpx 60rpx;
+      border-radius: 999px;
+
+      text {
+        color: #fff;
+        font-size: 35rpx;
+      }
+    }
+
+    .agreement {
+      /* 根据你的布局需求调整 */
+      margin: 20rpx;
+    }
+
+    .custom-checkbox {
+      display: flex;
+      align-items: center;
+      font-size: 24rpx;
+      color: #666;
+    }
+
+    /* 1. 隐藏原生 checkbox 的关键样式 */
+    .native-checkbox {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* 2. 视觉替身：checkbox 的外壳 */
+    .checkbox-icon {
+      width: 32rpx;
+      /* 你想要的宽度 */
+      height: 32rpx;
+      /* 你想要的高度 */
+      border: 2rpx solid #ccc;
+      border-radius: 6rpx;
+      /* 圆角 */
+      margin-right: 16rpx;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+      /* 过渡动画，让状态变化更平滑 */
+    }
+
+    /* 3. 选中状态的样式 */
+    .native-checkbox:checked+.checkbox-icon {
+      background-color: #0468BC;
+      /* 选中后的背景色 */
+      border-color: #0468BC;
+      /* 选中后的边框色 */
+    }
+
+    /* 对勾的样式 */
+    .checkbox-checkmark {
+      color: white;
+      font-size: 24rpx;
+      font-weight: bold;
+    }
+
+    .agreement-text {
+      /* 确保文字不会因为太长而换行到 checkbox 下面 */
+      flex: 1;
+    }
+  }
+}
+
 .login-container {
   padding: 0 30rpx;
 
